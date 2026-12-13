@@ -239,19 +239,6 @@
       gap: 8px;
     }
 
-    .repo-badge-link {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      text-transform: none;
-    }
-
-    .repo-badge-link:hover {
-      color: var(--accent);
-      text-decoration: underline;
-    }
-
     .week-tabs {
       display: flex;
       gap: 8px;
@@ -759,7 +746,7 @@
         </div>
       </a>
       <div class="header-actions">
-       <button class="icon-btn" id="themeToggleBtn" title="다크 모드 전환">🌙 다크모드</button>
+        <button class="icon-btn" id="themeToggleBtn" title="다크 모드 전환">🌙 다크모드</button>
       </div>
     </div>
   </header>
@@ -773,7 +760,6 @@
     <section class="tabs-section" aria-label="주차별 아카이브 선택">
       <div class="tabs-label">
         <span>주차별 누적 아카이브</span>
-        <a class="repo-badge-link" id="repoInfoLabel" href="https://github.com/ybcho/kabalstory" target="_blank" rel="noopener noreferrer">ybcho/kabalstory/weeks</a>
       </div>
       <div class="week-tabs" id="weekTabs"></div>
     </section>
@@ -844,13 +830,13 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
 - **요약**: 사용자의 명시적 승인 없이 백그라운드 탭에서 쇼핑 결제, 구독 해지, 이메일 회신까지 연쇄 실행하는 차세대 컴퓨터 유즈(Computer-Use) 에이전트가 확산되면서 보안 사고 책임 소재를 두고 격론이 벌어졌습니다. 편의성 극대화라는 찬성 측과 프롬프트 인젝션 한 번으로 계좌가 털릴 수 있다는 보안 업계의 경고가 정면 충돌했습니다.
 - **정량근거**: Hacker News 1,680포인트 · 댓글 1,120개 · X 조회수 490만
 - **유형**: 고정
-- **링크**: https://news.ycombinator.com
+- **링크**: https://news.ycombinator.com/item?id=50810899
 
 ## 2. [발명·특허·가젯] 유리창에 붙이기만 하면 실내 조명으로 스마트폰을 무선 충전하는 '투명 메타렌즈 집광 필름' 특허
 - **요약**: 가시광선은 90% 이상 투과시켜 시야를 가리지 않으면서 적외선·자외선 파장만 굴절시켜 창틀 초소형 태양전지로 모으는 나노 구조 필름 특허가 공개되었습니다. 별도 전원선 없이 스마트 블라인드·IoT 센서와 보조 배터리를 상시 충전할 수 있어 건축·가젯 커뮤니티에서 큰 화제를 모았습니다.
 - **정량근거**: Reddit r/gadgets 2.4만 업보트 · 특허 인용 및 관련 영상 조회수 310만
 - **유형**: 고정
-- **링크**: https://patents.google.com
+- **링크**: https://www.reddit.com/r/gadgets/comments/1xm6ok2/apple_homeview_ultra_drone_and_laundryfolding/
 
 ## 3. [신규: 로보틱스·피지컬AI] 빨래 개기와 식기세척기 정리를 40분 만에 끝낸 가정용 휴머노이드 1개월 실사용기
 - **요약**: 베타 테스터 가정에 배치된 이족·휠 하이브리드 가정용 로봇이 시연 영상이 아닌 실제 어지러운 거실에서 옷을 개고 깨지기 쉬운 유리컵을 정리하는 무편집 타임랩스가 공개되었습니다. 아직 속도는 느리지만 원격 조종 없이 자율 판단으로 가사를 완수한 첫 사례라며 큰 주목을 받았습니다.
@@ -1043,12 +1029,8 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
     // Load markdown files from GitHub repository weeks/ directory
     async function loadArchiveData() {
       const cfg = getRepoConfig();
-      const repoLabel = document.getElementById('repoInfoLabel');
 
       if (cfg.owner && cfg.repo) {
-        repoLabel.textContent = `${cfg.owner}/${cfg.repo}/${cfg.folder}`;
-        repoLabel.href = `https://github.com/${cfg.owner}/${cfg.repo}`;
-
         try {
           const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.folder}?ref=${cfg.branch}`;
           const res = await fetch(apiUrl);
@@ -1388,21 +1370,6 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
 
     document.getElementById('closeBannerBtn').addEventListener('click', () => {
       document.getElementById('statusBanner').classList.add('hidden');
-    });
-
-    document.getElementById('copyLinkBtn').addEventListener('click', async () => {
-      const btn = document.getElementById('copyLinkBtn');
-      const targetUrl = state.activeWeekId
-        ? `https://ybcho.github.io/kabalstory/?week=${encodeURIComponent(state.activeWeekId)}`
-        : 'https://ybcho.github.io/kabalstory/';
-      try {
-        await navigator.clipboard.writeText(targetUrl);
-        const orig = btn.textContent;
-        btn.textContent = '✅ 링크 복사됨!';
-        setTimeout(() => (btn.textContent = orig), 1800);
-      } catch (e) {
-        alert('현재 주차 링크: ' + targetUrl);
-      }
     });
 
     // Dark Mode Toggle
