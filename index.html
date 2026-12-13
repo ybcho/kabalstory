@@ -522,4 +522,910 @@
     .topic-card:hover {
       transform: translateY(-2px);
       box-shadow: var(--shadow-md);
-      border-color: var(--border
+      border-color: var(--border-strong);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badges-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .theme-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .theme-badge.is-new {
+      background: var(--new-bg);
+      color: var(--new-text);
+      border-color: var(--new-border);
+    }
+
+    .week-mini-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .card-summary {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.62;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--metric-bg);
+      color: var(--metric-text);
+      border: 1px solid var(--metric-border);
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .source-link:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Table View */
+    .table-wrapper {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--surface-subtle);
+    }
+
+    .td-title {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .td-summary {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .table-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .table-link-btn:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Empty & Loading States */
+    .state-box {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .state-box h3 {
+      color: var(--text-primary);
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .week-summary-card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <div class="brand-logo">까</div>
+        <div class="brand-text">
+          <h1>까발뉴스 <span class="brand-badge">ARCHIVE</span></h1>
+          <p>주간 글로벌·국내 IT · AI · Tech 바이럴 &amp; 인사이트 아카이브</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button class="icon-btn" id="copyLinkBtn" title="현재 주차 직결 링크 복사">🔗 현재 탭 링크 복사</button>
+        <a class="icon-btn" href="https://github.com/ybcho/kabalstory" target="_blank" rel="noopener noreferrer" title="GitHub 저장소 열기">📂 GitHub</a>
+        <button class="icon-btn" id="themeToggleBtn" title="다크 모드 전환">🌙 다크모드</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-banner hidden" id="statusBanner">
+      <div id="statusText"></div>
+      <button class="banner-close" id="closeBannerBtn" aria-label="닫기">✕</button>
+    </div>
+
+    <section class="tabs-section" aria-label="주차별 아카이브 선택">
+      <div class="tabs-label">
+        <span>주차별 누적 아카이브</span>
+        <a class="repo-badge-link" id="repoInfoLabel" href="https://github.com/ybcho/kabalstory" target="_blank" rel="noopener noreferrer">ybcho/kabalstory/weeks</a>
+      </div>
+      <div class="week-tabs" id="weekTabs"></div>
+    </section>
+
+    <section class="week-summary-card" id="weekSummaryCard">
+      <div class="week-summary-main">
+        <div class="week-meta">
+          <h2 class="week-title" id="activeWeekTitle">불러오는 중...</h2>
+          <span class="week-date" id="activeWeekDate"></span>
+        </div>
+        <p class="week-desc" id="activeWeekDesc">주차별 마크다운 데이터를 불러오고 있습니다.</p>
+      </div>
+      <div class="week-stats">
+        <div class="stat-box">
+          <div class="stat-num" id="statTotalTopics">0</div>
+          <div class="stat-label">선정 주제</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statThemeCount">0</div>
+          <div class="stat-label">테마 분류</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-bar">
+      <div class="controls-top">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="제목, 내용, 테마, 정량 지표 검색..." />
+        </div>
+        <div class="view-switcher" role="group" aria-label="보기 방식 선택">
+          <button class="view-btn active" data-view="card">카드 뷰</button>
+          <button class="view-btn" data-view="table">테이블 뷰</button>
+        </div>
+      </div>
+      <div class="theme-filters" id="themeFilters"></div>
+    </section>
+
+    <section id="contentArea"></section>
+
+    <footer>
+      까발뉴스 (KKABAL NEWS) · <a href="https://github.com/ybcho/kabalstory" target="_blank" rel="noopener noreferrer">ybcho/kabalstory</a> 저장소의 <code>weeks/</code> 폴더에 <code>.md</code> 파일을 업로드하면 새 주차 탭이 자동으로 누적됩니다.
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * GitHub Pages 저장소 설정 (https://github.com/ybcho/kabalstory)
+     */
+    const GITHUB_CONFIG = {
+      owner: 'ybcho',
+      repo: 'kabalstory',
+      branch: 'main',
+      folder: 'weeks'
+    };
+
+    // 샘플 미리보기 데이터 (weeks/ 폴더에 .md 파일이 아직 업로드되지 않았을 때만 표시)
+    const SAMPLE_MARKDOWN_FILES = [
+      {
+        filename: '2026-12-w2.md',
+        content: `---
+week: 2026년 12월 2주차
+date: 2026-12-13
+summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안·권한 논쟁, 초음파·빛 기반 차세대 하드웨어 발명 특허, AI 데이터센터 전력망 병목을 둘러싼 빅테크의 비공개 원전·배터리 확보전, 그리고 휴머노이드 가정용 로봇의 실사용 후기가 글로벌 및 국내 테크 커뮤니티를 뜨겁게 달궜습니다.
+---
+
+## 1. [AI·에이전트] "내 은행 앱까지 대신 클릭해도 될까?" — 백그라운드 자율 브라우저 에이전트 권한 논쟁
+- **요약**: 사용자의 명시적 승인 없이 백그라운드 탭에서 쇼핑 결제, 구독 해지, 이메일 회신까지 연쇄 실행하는 차세대 컴퓨터 유즈(Computer-Use) 에이전트가 확산되면서 보안 사고 책임 소재를 두고 격론이 벌어졌습니다. 편의성 극대화라는 찬성 측과 프롬프트 인젝션 한 번으로 계좌가 털릴 수 있다는 보안 업계의 경고가 정면 충돌했습니다.
+- **정량근거**: Hacker News 1,680포인트 · 댓글 1,120개 · X 조회수 490만
+- **유형**: 고정
+- **링크**: https://news.ycombinator.com
+
+## 2. [발명·특허·가젯] 유리창에 붙이기만 하면 실내 조명으로 스마트폰을 무선 충전하는 '투명 메타렌즈 집광 필름' 특허
+- **요약**: 가시광선은 90% 이상 투과시켜 시야를 가리지 않으면서 적외선·자외선 파장만 굴절시켜 창틀 초소형 태양전지로 모으는 나노 구조 필름 특허가 공개되었습니다. 별도 전원선 없이 스마트 블라인드·IoT 센서와 보조 배터리를 상시 충전할 수 있어 건축·가젯 커뮤니티에서 큰 화제를 모았습니다.
+- **정량근거**: Reddit r/gadgets 2.4만 업보트 · 특허 인용 및 관련 영상 조회수 310만
+- **유형**: 고정
+- **링크**: https://patents.google.com
+
+## 3. [신규: 로보틱스·피지컬AI] 빨래 개기와 식기세척기 정리를 40분 만에 끝낸 가정용 휴머노이드 1개월 실사용기
+- **요약**: 베타 테스터 가정에 배치된 이족·휠 하이브리드 가정용 로봇이 시연 영상이 아닌 실제 어지러운 거실에서 옷을 개고 깨지기 쉬운 유리컵을 정리하는 무편집 타임랩스가 공개되었습니다. 아직 속도는 느리지만 원격 조종 없이 자율 판단으로 가사를 완수한 첫 사례라며 큰 주목을 받았습니다.
+- **정량근거**: 유튜브·X 합산 조회수 840만 · Reddit r/robotics 1.5만 업보트
+- **유형**: 신규
+- **링크**: https://www.reddit.com/r/robotics/
+`
+      }
+    ];
+
+    // State
+    let state = {
+      weeks: [],
+      activeWeekId: '', // 'ALL' or week filename/id
+      activeTheme: 'ALL',
+      searchQuery: '',
+      viewMode: 'card',
+      isDemo: false
+    };
+
+    // Resolve GitHub repository config
+    function getRepoConfig() {
+      const host = window.location.hostname;
+      if (host.endsWith('.github.io')) {
+        const detectedOwner = host.replace('.github.io', '');
+        const segments = window.location.pathname.split('/').filter(Boolean);
+        const detectedRepo = segments.length > 0 ? segments[0] : `${detectedOwner}.github.io`;
+        return {
+          owner: GITHUB_CONFIG.owner || detectedOwner,
+          repo: GITHUB_CONFIG.repo || detectedRepo,
+          branch: GITHUB_CONFIG.branch || 'main',
+          folder: GITHUB_CONFIG.folder || 'weeks'
+        };
+      }
+      return {
+        owner: GITHUB_CONFIG.owner,
+        repo: GITHUB_CONFIG.repo,
+        branch: GITHUB_CONFIG.branch || 'main',
+        folder: GITHUB_CONFIG.folder || 'weeks'
+      };
+    }
+
+    // Parse weekly .md file content
+    function parseWeeklyMarkdown(rawText, filename) {
+      let text = rawText.replace(/\r\n/g, '\n').trim();
+      let meta = {
+        week: '',
+        date: '',
+        summary: ''
+      };
+
+      // Extract YAML frontmatter if present
+      if (text.startsWith('---')) {
+        const endIdx = text.indexOf('\n---', 3);
+        if (endIdx !== -1) {
+          const fmBlock = text.slice(3, endIdx).trim();
+          text = text.slice(endIdx + 4).trim();
+          fmBlock.split('\n').forEach(line => {
+            const colonIdx = line.indexOf(':');
+            if (colonIdx !== -1) {
+              const key = line.slice(0, colonIdx).trim().toLowerCase();
+              const val = line.slice(colonIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+              if (key in meta) meta[key] = val;
+            }
+          });
+        }
+      }
+
+      // Fallback week label from filename (e.g., 2026-12-w2.md -> 2026년 12월 2주차)
+      const baseId = filename.replace(/\.md$/i, '');
+      if (!meta.week) {
+        const m = baseId.match(/(\d{4})[-_.](\d{1,2})[-_.]w(\d+)(?:[-_.](\d+))?/i);
+        if (m) {
+          const roundSuffix = m[4] ? ` (${m[4]}회차)` : '';
+          meta.week = `${m[1]}년 ${parseInt(m[2], 10)}월 ${parseInt(m[3], 10)}주차${roundSuffix}`;
+        } else {
+          meta.week = baseId;
+        }
+      }
+
+      // Parse sections starting with ##
+      const items = [];
+      const blocks = text.split(/\n(?=##\s+)/);
+
+      blocks.forEach((block, idx) => {
+        const lines = block.trim().split('\n');
+        const headerLine = lines[0].trim();
+        if (!headerLine.startsWith('## ')) return;
+
+        let rawHeader = headerLine.replace(/^##\s+/, '').trim();
+        let num = items.length + 1;
+        const numMatch = rawHeader.match(/^(\d+)[.)]\s*(.*)$/);
+        if (numMatch) {
+          num = parseInt(numMatch[1], 10);
+          rawHeader = numMatch[2].trim();
+        }
+
+        let theme = '기타';
+        let isNewTheme = false;
+        let title = rawHeader;
+
+        const bracketMatch = rawHeader.match(/^\[([^\]]+)\]\s*(.*)$/);
+        if (bracketMatch) {
+          let tagText = bracketMatch[1].trim();
+          title = bracketMatch[2].trim();
+          if (/^신규\s*[:·-]\s*/.test(tagText)) {
+            isNewTheme = true;
+            theme = tagText.replace(/^신규\s*[:·-]\s*/, '').trim();
+          } else {
+            theme = tagText;
+          }
+        }
+
+        let summary = '';
+        let metric = '';
+        let link = '';
+
+        lines.slice(1).forEach(line => {
+          const clean = line.replace(/^[-*]\s+/, '').trim();
+          if (!clean) return;
+
+          const kvMatch = clean.match(/^\*{0,2}(요약|내용|정량근거|정량적\s*선정\s*사유|근거|수치|테마|유형|링크|출처|URL)\*{0,2}\s*:\s*(.*)$/i);
+          if (kvMatch) {
+            const k = kvMatch[1].replace(/\s+/g, '');
+            const v = kvMatch[2].trim();
+            if (k === '요약' || k === '내용') {
+              summary = v;
+            } else if (k.includes('정량') || k === '근거' || k === '수치') {
+              metric = v;
+            } else if (k === '테마') {
+              theme = v;
+            } else if (k === '유형') {
+              if (v.includes('신규')) isNewTheme = true;
+            } else if (k === '링크' || k === '출처' || k.toUpperCase() === 'URL') {
+              const mdLink = v.match(/\[[^\]]*\]\((https?:\/\/[^)]+)\)/);
+              link = mdLink ? mdLink[1] : v;
+            }
+          } else if (!summary && !clean.startsWith('#')) {
+            summary = clean;
+          }
+        });
+
+        items.push({
+          id: `${baseId}-${idx}`,
+          num,
+          theme,
+          isNewTheme,
+          title,
+          summary,
+          metric,
+          link,
+          weekLabel: meta.week,
+          weekId: baseId
+        });
+      });
+
+      return {
+        id: baseId,
+        filename,
+        week: meta.week,
+        date: meta.date || baseId,
+        summary: meta.summary || `${meta.week}에 선정된 주요 IT·AI·Tech 바이럴 토픽 모음입니다.`,
+        items
+      };
+    }
+
+    // Fetch single markdown file (relative path first, fallback to raw.githubusercontent.com)
+    async function fetchMarkdownText(fileObj, cfg) {
+      const cacheBust = `t=${Date.now()}`;
+      try {
+        if (window.location.protocol !== 'file:') {
+          const relRes = await fetch(`./${cfg.folder}/${encodeURIComponent(fileObj.name)}?${cacheBust}`);
+          if (relRes.ok) {
+            return await relRes.text();
+          }
+        }
+      } catch (e) {
+        // Fallback to raw GitHub URL
+      }
+
+      const rawUrl = fileObj.download_url ||
+        `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/${cfg.folder}/${encodeURIComponent(fileObj.name)}?${cacheBust}`;
+      const rawRes = await fetch(rawUrl);
+      if (!rawRes.ok) {
+        throw new Error(`Failed to fetch ${fileObj.name}: ${rawRes.status}`);
+      }
+      return await rawRes.text();
+    }
+
+    // Load markdown files from GitHub repository weeks/ directory
+    async function loadArchiveData() {
+      const cfg = getRepoConfig();
+      const repoLabel = document.getElementById('repoInfoLabel');
+
+      if (cfg.owner && cfg.repo) {
+        repoLabel.textContent = `${cfg.owner}/${cfg.repo}/${cfg.folder}`;
+        repoLabel.href = `https://github.com/${cfg.owner}/${cfg.repo}`;
+
+        try {
+          const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.folder}?ref=${cfg.branch}`;
+          const res = await fetch(apiUrl);
+          if (res.ok) {
+            const files = await res.json();
+            const mdFiles = Array.isArray(files)
+              ? files.filter(f => f.type === 'file' && f.name.toLowerCase().endsWith('.md'))
+              : [];
+
+            if (mdFiles.length > 0) {
+              const loadedWeeks = await Promise.all(
+                mdFiles.map(async f => {
+                  const mdText = await fetchMarkdownText(f, cfg);
+                  return parseWeeklyMarkdown(mdText, f.name);
+                })
+              );
+
+              loadedWeeks.sort((a, b) => b.filename.localeCompare(a.filename, undefined, { numeric: true }));
+              state.weeks = loadedWeeks;
+              state.isDemo = false;
+              initSelectionFromUrl();
+              renderAll();
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('GitHub weeks 폴더 조회 중 샘플 모드로 전환:', err);
+        }
+      }
+
+      // Fallback to built-in sample weeks when weeks/ folder is empty
+      state.weeks = SAMPLE_MARKDOWN_FILES.map(f => parseWeeklyMarkdown(f.content, f.filename));
+      state.weeks.sort((a, b) => b.filename.localeCompare(a.filename, undefined, { numeric: true }));
+      state.isDemo = true;
+
+      showBanner(
+        `현재 <a href="https://github.com/${cfg.owner}/${cfg.repo}" target="_blank" rel="noopener noreferrer">${cfg.owner}/${cfg.repo}</a>의 <code>${cfg.folder}/</code> 폴더에 업로드된 <code>.md</code> 파일이 없어 <strong>샘플 데이터</strong>를 표시하고 있습니다. 주간 <code>.md</code> 파일을 업로드하면 자동으로 실제 아카이브로 전환됩니다.`
+      );
+
+      initSelectionFromUrl();
+      renderAll();
+    }
+
+    function initSelectionFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const requestedWeek = params.get('week');
+      if (requestedWeek && (requestedWeek === 'ALL' || state.weeks.some(w => w.id === requestedWeek))) {
+        state.activeWeekId = requestedWeek;
+      } else if (state.weeks.length > 0) {
+        state.activeWeekId = state.weeks[0].id;
+      }
+    }
+
+    function showBanner(htmlMsg) {
+      const banner = document.getElementById('statusBanner');
+      const text = document.getElementById('statusText');
+      text.innerHTML = htmlMsg;
+      banner.classList.remove('hidden');
+    }
+
+    function getActiveItems() {
+      if (state.activeWeekId === 'ALL') {
+        return state.weeks.flatMap(w => w.items);
+      }
+      const found = state.weeks.find(w => w.id === state.activeWeekId);
+      return found ? found.items : [];
+    }
+
+    function renderWeekTabs() {
+      const container = document.getElementById('weekTabs');
+      const totalAll = state.weeks.reduce((acc, w) => acc + w.items.length, 0);
+
+      let html = state.weeks
+        .map(w => {
+          const isActive = state.activeWeekId === w.id;
+          return `
+            <button class="week-tab ${isActive ? 'active' : ''}" data-week="${escapeHtml(w.id)}">
+              <span>${escapeHtml(w.week)}</span>
+              <span class="count">${w.items.length}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      if (state.weeks.length > 1) {
+        html += `
+          <button class="week-tab ${state.activeWeekId === 'ALL' ? 'active' : ''}" data-week="ALL">
+            <span>📚 전체 누적 보기</span>
+            <span class="count">${totalAll}</span>
+          </button>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('.week-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeWeekId = btn.dataset.week;
+          state.activeTheme = 'ALL';
+          updateUrlQuery(state.activeWeekId);
+          renderAll();
+        });
+      });
+    }
+
+    function updateUrlQuery(weekId) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('week', weekId);
+        window.history.replaceState({}, '', url);
+      } catch (e) {
+        // Ignore on file:// protocol
+      }
+    }
+
+    function renderSummaryCard() {
+      const titleEl = document.getElementById('activeWeekTitle');
+      const dateEl = document.getElementById('activeWeekDate');
+      const descEl = document.getElementById('activeWeekDesc');
+      const totalEl = document.getElementById('statTotalTopics');
+      const themeCountEl = document.getElementById('statThemeCount');
+
+      const items = getActiveItems();
+      const uniqueThemes = new Set(items.map(i => i.theme));
+
+      if (state.activeWeekId === 'ALL') {
+        titleEl.textContent = `전체 누적 아카이브 (${state.weeks.length}개 주차)`;
+        dateEl.textContent = `${state.weeks[state.weeks.length - 1]?.date || ''} ~ ${state.weeks[0]?.date || ''}`;
+        descEl.textContent = '지금까지 발행된 모든 주차의 IT·AI·Tech 바이럴 주제를 한눈에 모아보고 테마별로 필터링할 수 있습니다.';
+      } else {
+        const currentWeek = state.weeks.find(w => w.id === state.activeWeekId);
+        if (currentWeek) {
+          titleEl.textContent = currentWeek.week;
+          dateEl.textContent = `발행 기준일: ${currentWeek.date}`;
+          descEl.textContent = currentWeek.summary;
+        }
+      }
+
+      totalEl.textContent = items.length;
+      themeCountEl.textContent = uniqueThemes.size;
+    }
+
+    function renderThemeFilters() {
+      const container = document.getElementById('themeFilters');
+      const items = getActiveItems();
+
+      const themeMap = new Map();
+      items.forEach(item => {
+        if (!themeMap.has(item.theme)) {
+          themeMap.set(item.theme, { count: 0, isNew: item.isNewTheme });
+        }
+        const entry = themeMap.get(item.theme);
+        entry.count += 1;
+        if (item.isNewTheme) entry.isNew = true;
+      });
+
+      let html = `
+        <button class="theme-pill ${state.activeTheme === 'ALL' ? 'active' : ''}" data-theme="ALL">
+          <span>전체 보기</span>
+          <span class="pill-count">${items.length}</span>
+        </button>
+      `;
+
+      themeMap.forEach((info, themeName) => {
+        const isActive = state.activeTheme === themeName;
+        html += `
+          <button class="theme-pill ${isActive ? 'active' : ''}" data-theme="${escapeHtml(themeName)}">
+            ${info.isNew ? '<span class="pill-new-dot" title="신규 테마"></span>' : ''}
+            <span>${escapeHtml(themeName)}</span>
+            <span class="pill-count">${info.count}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('.theme-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTheme = btn.dataset.theme;
+          renderThemeFilters();
+          renderContentArea();
+        });
+      });
+    }
+
+    function getFilteredItems() {
+      const items = getActiveItems();
+      const q = state.searchQuery.trim().toLowerCase();
+
+      return items.filter(item => {
+        const matchesTheme = state.activeTheme === 'ALL' || item.theme === state.activeTheme;
+        if (!matchesTheme) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.summary.toLowerCase().includes(q) ||
+          item.theme.toLowerCase().includes(q) ||
+          item.metric.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderContentArea() {
+      const area = document.getElementById('contentArea');
+      const filtered = getFilteredItems();
+
+      if (filtered.length === 0) {
+        area.innerHTML = `
+          <div class="state-box">
+            <h3>조건에 일치하는 주제가 없습니다</h3>
+            <p>선택한 테마나 검색어를 초기화해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.viewMode === 'table') {
+        area.innerHTML = `
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 56px;">No.</th>
+                  <th style="width: 150px;">테마</th>
+                  <th>주제 및 핵심 요약</th>
+                  <th style="width: 220px;">정량적 선정 사유</th>
+                  <th style="width: 100px;">원문</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered
+                  .map(
+                    (item, idx) => `
+                  <tr>
+                    <td><strong>${state.activeWeekId === 'ALL' ? idx + 1 : item.num}</strong></td>
+                    <td>
+                      <span class="theme-badge ${item.isNewTheme ? 'is-new' : ''}">
+                        ${item.isNewTheme ? 'NEW · ' : ''}${escapeHtml(item.theme)}
+                      </span>
+                      ${state.activeWeekId === 'ALL' ? `<div style="margin-top:6px;"><span class="week-mini-badge">${escapeHtml(item.weekLabel)}</span></div>` : ''}
+                    </td>
+                    <td>
+                      <div class="td-title">${escapeHtml(item.title)}</div>
+                      <div class="td-summary">${escapeHtml(item.summary)}</div>
+                    </td>
+                    <td>
+                      ${item.metric ? `<span class="metric-pill">📊 ${escapeHtml(item.metric)}</span>` : '-'}
+                    </td>
+                    <td>
+                      ${
+                        item.link
+                          ? `<a class="table-link-btn" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">보기 ↗</a>`
+                          : '-'
+                      }
+                    </td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      // Default: Card Grid View
+      area.innerHTML = `
+        <div class="cards-grid">
+          ${filtered
+            .map(
+              (item, idx) => `
+            <article class="topic-card">
+              <div>
+                <div class="card-top">
+                  <span class="card-num">#${String(state.activeWeekId === 'ALL' ? idx + 1 : item.num).padStart(2, '0')}</span>
+                  <div class="badges-wrap">
+                    ${state.activeWeekId === 'ALL' ? `<span class="week-mini-badge">${escapeHtml(item.weekLabel)}</span>` : ''}
+                    <span class="theme-badge ${item.isNewTheme ? 'is-new' : ''}">
+                      ${item.isNewTheme ? 'NEW · ' : ''}${escapeHtml(item.theme)}
+                    </span>
+                  </div>
+                </div>
+                <h3 class="card-title" style="margin-top: 10px;">${escapeHtml(item.title)}</h3>
+                <p class="card-summary" style="margin-top: 8px;">${escapeHtml(item.summary)}</p>
+              </div>
+              <div class="card-footer">
+                ${item.metric ? `<div class="metric-pill">📊 ${escapeHtml(item.metric)}</div>` : ''}
+                ${
+                  item.link
+                    ? `<a class="source-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
+                        <span>원문 및 커뮤니티 토론 보기</span>
+                        <span>↗</span>
+                      </a>`
+                    : ''
+                }
+              </div>
+            </article>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderWeekTabs();
+      renderSummaryCard();
+      renderThemeFilters();
+      renderContentArea();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Event Listeners
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderContentArea();
+    });
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.viewMode = btn.dataset.view;
+        renderContentArea();
+      });
+    });
+
+    document.getElementById('closeBannerBtn').addEventListener('click', () => {
+      document.getElementById('statusBanner').classList.add('hidden');
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('copyLinkBtn');
+      const targetUrl = state.activeWeekId
+        ? `https://ybcho.github.io/kabalstory/?week=${encodeURIComponent(state.activeWeekId)}`
+        : 'https://ybcho.github.io/kabalstory/';
+      try {
+        await navigator.clipboard.writeText(targetUrl);
+        const orig = btn.textContent;
+        btn.textContent = '✅ 링크 복사됨!';
+        setTimeout(() => (btn.textContent = orig), 1800);
+      } catch (e) {
+        alert('현재 주차 링크: ' + targetUrl);
+      }
+    });
+
+    // Dark Mode Toggle
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggleBtn.textContent = theme === 'dark' ? '☀️ 라이트모드' : '🌙 다크모드';
+      localStorage.setItem('kkabal-theme', theme);
+    }
+
+    const savedTheme = localStorage.getItem('kkabal-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
+
+    themeToggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    // Boot
+    loadArchiveData();
+  </script>
+</body>
+</html>
