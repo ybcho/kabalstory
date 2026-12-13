@@ -2,24 +2,27 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>까발뉴스 | 주간 IT·AI·Tech 바이럴 아카이브</title>
   <meta name="description" content="매주 글로벌 및 국내에서 큰 반향을 일으킨 IT·AI·Tech 바이럴 이슈와 정량적 인사이트 아카이브" />
   <meta property="og:title" content="까발뉴스 | 주간 IT·AI·Tech 바이럴 아카이브" />
-  <meta property="og:description" content="주차별 IT·AI·Tech 핫이슈 요약, 정량 지표, 원문 링크를 한눈에 확인하세요." />
+  <meta property="og:description" content="주차별 IT·AI·Tech 핫이슈 요약, 정량 지표, 원문 링크를 슬라이드쇼로 한눈에 확인하세요." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ybcho.github.io/kabalstory/" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #eef2f6;
       --surface: #ffffff;
+      --surface-elevated: #ffffff;
       --surface-subtle: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --tab-inactive: #e2e8f0;
+      --tab-inactive-hover: #edf2f7;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
       --text-primary: #0f172a;
-      --text-secondary: #475569;
+      --text-secondary: #334155;
       --text-muted: #64748b;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
@@ -31,40 +34,54 @@
       --metric-bg: #f0fdf4;
       --metric-text: #15803d;
       --metric-border: #bbf7d0;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --slide-gradient: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --shadow-slide: 0 14px 36px -8px rgba(15, 23, 42, 0.10), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+      --radius-xl: 20px;
       --radius-lg: 14px;
       --radius-md: 10px;
       --radius-pill: 9999px;
     }
 
     [data-theme="dark"] {
-      --bg: #0b1120;
+      --bg: #070b14;
       --surface: #111827;
+      --surface-elevated: #162033;
       --surface-subtle: #1e293b;
-      --border: #1f2937;
-      --border-strong: #334155;
+      --tab-inactive: #0d1424;
+      --tab-inactive-hover: #162033;
+      --border: #283548;
+      --border-soft: #1f2937;
       --text-primary: #f8fafc;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
       --accent: #3b82f6;
       --accent-hover: #60a5fa;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --accent-border: rgba(59, 130, 246, 0.35);
-      --new-bg: rgba(245, 158, 11, 0.16);
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-border: rgba(59, 130, 246, 0.38);
+      --new-bg: rgba(245, 158, 11, 0.18);
       --new-text: #fbbf24;
-      --new-border: rgba(245, 158, 11, 0.35);
+      --new-border: rgba(245, 158, 11, 0.38);
       --metric-bg: rgba(34, 197, 94, 0.14);
       --metric-text: #4ade80;
-      --metric-border: rgba(34, 197, 94, 0.3);
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
+      --metric-border: rgba(34, 197, 94, 0.32);
+      --slide-gradient: linear-gradient(145deg, #131c2e 0%, #0f172a 100%);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-slide: 0 18px 42px -8px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     body {
@@ -73,33 +90,27 @@
       color: var(--text-primary);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .container {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 0 20px 64px;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     /* Header */
     header {
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-soft);
       background: var(--surface);
       position: sticky;
       top: 0;
       z-index: 40;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
     }
 
     .header-inner {
-      max-width: 1160px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 16px 20px;
+      padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
 
     .brand {
@@ -108,6 +119,7 @@
       gap: 12px;
       text-decoration: none;
       color: inherit;
+      min-width: 0;
     }
 
     .brand-logo {
@@ -122,21 +134,26 @@
       align-items: center;
       justify-content: center;
       letter-spacing: -0.03em;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
       flex-shrink: 0;
     }
 
+    .brand-text {
+      min-width: 0;
+    }
+
     .brand-text h1 {
-      font-size: 19px;
+      font-size: 18.5px;
       font-weight: 800;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
       gap: 8px;
+      white-space: nowrap;
     }
 
     .brand-badge {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: var(--radius-pill);
@@ -146,41 +163,50 @@
     }
 
     .brand-text p {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .icon-btn {
       background: var(--surface-subtle);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       color: var(--text-secondary);
       border-radius: var(--radius-md);
-      padding: 8px 12px;
+      padding: 8px 13px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      text-decoration: none;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .icon-btn:hover {
-      border-color: var(--border-strong);
+      border-color: var(--border);
       color: var(--text-primary);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
     }
 
     /* Notice Banner */
     .status-banner {
-      margin-top: 18px;
+      margin-bottom: 16px;
       padding: 12px 16px;
       border-radius: var(--radius-md);
       background: var(--accent-soft);
@@ -201,7 +227,7 @@
       background: var(--surface);
       padding: 2px 6px;
       border-radius: 5px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
     }
@@ -221,202 +247,291 @@
       padding: 2px 6px;
     }
 
-    /* Weekly Tabs */
-    .tabs-section {
-      margin-top: 22px;
+    /* =========================================================
+       FOLDER-TAB STYLE CUMULATIVE ARCHIVE NAVIGATION
+       ========================================================= */
+    .archive-folder-wrapper {
+      margin-top: 4px;
     }
 
-    .tabs-label {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 8px;
+    .folder-tabs-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      margin-bottom: 8px;
+      padding: 0 4px;
     }
 
-    .week-tabs {
+    .folder-tabs-caption {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      scrollbar-width: thin;
+      align-items: center;
+      gap: 6px;
     }
 
-    .week-tab {
-      flex-shrink: 0;
-      padding: 9px 16px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
+    .folder-scroll-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-scroll-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
       background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .tab-scroll-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .folder-tabs-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 4px 4px 0 4px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      position: relative;
+      z-index: 5;
+    }
+
+    .folder-tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .folder-tab {
+      flex-shrink: 0;
+      position: relative;
+      padding: 10px 18px 11px;
+      border-radius: 12px 12px 0 0;
+      border: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--tab-inactive);
       color: var(--text-secondary);
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      transition: all 0.15s ease;
-      box-shadow: var(--shadow-sm);
+      gap: 8px;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+      margin-bottom: -1px;
+      user-select: none;
     }
 
-    .week-tab:hover {
-      border-color: var(--accent);
+    .folder-tab::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: 12px 12px 0 0;
+      background: transparent;
+      transition: background-color 0.15s ease;
+    }
+
+    .folder-tab:hover:not(.active) {
+      background: var(--tab-inactive-hover);
+      color: var(--text-primary);
+    }
+
+    .folder-tab.active {
+      background: var(--surface);
       color: var(--accent);
+      font-weight: 800;
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+      padding-top: 12px;
+      z-index: 6;
+      box-shadow: 0 -3px 10px rgba(15, 23, 42, 0.04);
     }
 
-    .week-tab.active {
+    .folder-tab.active::before {
       background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
     }
 
-    .week-tab .count {
+    .folder-tab .tab-icon {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .folder-tab .count {
       font-size: 11px;
+      font-weight: 700;
       padding: 1px 7px;
       border-radius: var(--radius-pill);
-      background: var(--surface-subtle);
+      background: rgba(100, 116, 139, 0.14);
       color: var(--text-muted);
     }
 
-    .week-tab.active .count {
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
+    .folder-tab.active .count {
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
-    /* Week Overview Card */
-    .week-summary-card {
-      margin-top: 16px;
+    /* Main Folder Sheet Body */
+    .folder-sheet {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px 24px;
-      box-shadow: var(--shadow-sm);
+      border-radius: 0 var(--radius-xl) var(--radius-xl) var(--radius-xl);
+      padding: 22px 24px 28px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      z-index: 4;
+    }
+
+    /* Deck Header Inside Folder Sheet */
+    .deck-header {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-soft);
     }
 
-    .week-summary-main {
-      flex: 1 1 520px;
+    .deck-header-main {
+      flex: 1 1 540px;
+      min-width: 0;
     }
 
-    .week-meta {
+    .deck-meta-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 6px;
       flex-wrap: wrap;
+      margin-bottom: 6px;
     }
 
-    .week-title {
-      font-size: 20px;
+    .deck-title {
+      font-size: clamp(18px, 2.2vw, 22px);
       font-weight: 800;
       letter-spacing: -0.02em;
+      color: var(--text-primary);
     }
 
-    .week-date {
-      font-size: 12.5px;
+    .deck-date-pill {
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-muted);
       background: var(--surface-subtle);
-      padding: 2px 9px;
+      border: 1px solid var(--border-soft);
+      padding: 2px 10px;
       border-radius: var(--radius-pill);
     }
 
-    .week-desc {
-      font-size: 14px;
+    .deck-summary {
+      font-size: 13.5px;
       color: var(--text-secondary);
-      line-height: 1.65;
+      line-height: 1.62;
     }
 
-    .week-stats {
+    .deck-stats {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
     }
 
-    .stat-box {
+    .stat-chip {
       background: var(--surface-subtle);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       border-radius: var(--radius-md);
-      padding: 10px 16px;
+      padding: 8px 14px;
       text-align: center;
-      min-width: 86px;
+      min-width: 78px;
     }
 
-    .stat-num {
-      font-size: 20px;
+    .stat-chip-num {
+      font-size: 18px;
       font-weight: 800;
       color: var(--accent);
       line-height: 1.2;
     }
 
-    .stat-label {
-      font-size: 11.5px;
+    .stat-chip-label {
+      font-size: 11px;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
-    /* Filter & Search Controls */
-    .controls-bar {
-      margin-top: 20px;
+    /* Controls & Theme Filter Bar */
+    .deck-controls {
+      margin-top: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .controls-top {
+    .controls-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .search-box {
       position: relative;
-      flex: 1 1 280px;
-      max-width: 400px;
+      flex: 1 1 240px;
+      max-width: 380px;
     }
 
     .search-box input {
       width: 100%;
-      padding: 9px 14px 9px 36px;
+      padding: 8px 14px 8px 34px;
       border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
       color: var(--text-primary);
-      font-size: 13.5px;
+      font-size: 13px;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .search-box input:focus {
       border-color: var(--accent);
+      background: var(--surface);
     }
 
     .search-icon {
       position: absolute;
-      left: 12px;
+      left: 11px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 13px;
       pointer-events: none;
+    }
+
+    .mode-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .view-switcher {
       display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
       border-radius: var(--radius-md);
       padding: 3px;
       gap: 2px;
@@ -429,41 +544,43 @@
       padding: 6px 12px;
       border-radius: 7px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .view-btn.active {
-      background: var(--surface-subtle);
-      color: var(--text-primary);
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
     }
 
     /* Theme Filter Pills */
     .theme-filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
     }
 
     .theme-pill {
-      padding: 6px 13px;
+      padding: 5px 12px;
       border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
       color: var(--text-secondary);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: all 0.15s ease;
     }
 
     .theme-pill:hover {
-      border-color: var(--border-strong);
+      border-color: var(--border);
       color: var(--text-primary);
     }
 
@@ -485,31 +602,414 @@
       opacity: 0.78;
     }
 
-    /* Cards Grid */
+    /* =========================================================
+       SLIDESHOW STAGE DESIGN
+       ========================================================= */
+    .slideshow-wrapper {
+      margin-top: 20px;
+      position: relative;
+    }
+
+    .slideshow-stage-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Desktop Side Floating Arrows */
+    .side-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+      transition: all 0.16s ease;
+    }
+
+    .side-nav-arrow:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .side-nav-arrow:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    .side-nav-arrow.prev {
+      left: -14px;
+    }
+
+    .side-nav-arrow.next {
+      right: -14px;
+    }
+
+    /* Main Slide Card */
+    .slide-card {
+      width: 100%;
+      min-height: 410px;
+      background: var(--slide-gradient);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-slide);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    /* Top Progress Bar inside Slide */
+    .slide-progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .slide-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #0ea5e9);
+      transition: width 0.3s ease;
+    }
+
+    .slide-inner {
+      padding: 28px 44px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 22px;
+    }
+
+    .slide-inner.anim-next {
+      animation: slideInNext 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide-inner.anim-prev {
+      animation: slideInPrev 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideInNext {
+      from {
+        opacity: 0;
+        transform: translateX(26px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInPrev {
+      from {
+        opacity: 0;
+        transform: translateX(-26px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .slide-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .slide-badges-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slide-counter-badge {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--text-primary);
+      color: var(--surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .theme-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .theme-badge.is-new {
+      background: var(--new-bg);
+      color: var(--new-text);
+      border-color: var(--new-border);
+    }
+
+    .week-mini-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+    }
+
+    .slide-tools-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .autoplay-btn {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .autoplay-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .autoplay-btn.playing {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .slide-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .slide-headline {
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-weight: 800;
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      word-break: keep-all;
+    }
+
+    .slide-description {
+      font-size: clamp(14.5px, 1.3vw, 17px);
+      line-height: 1.75;
+      color: var(--text-secondary);
+      word-break: keep-all;
+    }
+
+    .slide-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--metric-bg);
+      color: var(--metric-text);
+      border: 1px solid var(--metric-border);
+      line-height: 1.4;
+    }
+
+    .slide-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      transition: background-color 0.15s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .slide-cta-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Slideshow Bottom Controller & Filmstrip */
+    .slideshow-controls-footer {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-step-btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-step-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .nav-step-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .slide-hint-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Filmstrip Thumbnails / Numbered Pills */
+    .filmstrip-track {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      scrollbar-width: thin;
+    }
+
+    .filmstrip-item {
+      flex-shrink: 0;
+      min-width: 38px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .filmstrip-item:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filmstrip-item.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .filmstrip-item .new-indicator {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+
+    .filmstrip-item.active .new-indicator {
+      background: #fde68a;
+    }
+
+    /* =========================================================
+       OVERVIEW GRID VIEW (OPTIONAL ALL-SLIDES VIEW)
+       ========================================================= */
     .cards-grid {
-      margin-top: 18px;
+      margin-top: 20px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
     }
 
     .topic-card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 18px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
+      cursor: pointer;
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
     .topic-card:hover {
       transform: translateY(-2px);
       box-shadow: var(--shadow-md);
-      border-color: var(--border-strong);
+      border-color: var(--accent);
     }
 
     .card-top {
@@ -529,172 +1029,84 @@
     .badges-wrap {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
 
-    .theme-badge {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: var(--radius-pill);
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
-    }
-
-    .theme-badge.is-new {
-      background: var(--new-bg);
-      color: var(--new-text);
-      border-color: var(--new-border);
-    }
-
-    .week-mini-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--surface-subtle);
-      color: var(--text-muted);
-    }
-
     .card-title {
-      font-size: 16.5px;
+      font-size: 15.5px;
       font-weight: 700;
       line-height: 1.45;
       color: var(--text-primary);
-      letter-spacing: -0.015em;
+      margin-top: 10px;
+      word-break: keep-all;
     }
 
     .card-summary {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--text-secondary);
-      line-height: 1.62;
+      line-height: 1.6;
+      margin-top: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .card-footer {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       padding-top: 12px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border-soft);
     }
 
-    .metric-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
+    .card-metric-compact {
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
+      padding: 4px 9px;
+      border-radius: 7px;
       background: var(--metric-bg);
       color: var(--metric-text);
       border: 1px solid var(--metric-border);
-      width: fit-content;
-      max-width: 100%;
     }
 
-    .source-link {
-      display: inline-flex;
+    .card-actions-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      width: 100%;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--surface-subtle);
-      color: var(--text-primary);
-      text-decoration: none;
-      font-size: 12.5px;
-      font-weight: 600;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      gap: 8px;
     }
 
-    .source-link:hover {
-      background: var(--accent-soft);
+    .open-slide-mini {
+      font-size: 12px;
+      font-weight: 700;
       color: var(--accent);
     }
 
-    /* Table View */
-    .table-wrapper {
-      margin-top: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow-x: auto;
-      box-shadow: var(--shadow-sm);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 13.5px;
-    }
-
-    th {
-      background: var(--surface-subtle);
-      color: var(--text-muted);
+    .source-link-mini {
       font-size: 12px;
       font-weight: 700;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    tr:hover td {
-      background: var(--surface-subtle);
-    }
-
-    .td-title {
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 4px;
-    }
-
-    .td-summary {
-      font-size: 13px;
       color: var(--text-secondary);
-      line-height: 1.55;
+      text-decoration: none;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
     }
 
-    .table-link-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 10px;
-      border-radius: 6px;
+    .source-link-mini:hover {
       background: var(--accent-soft);
       color: var(--accent);
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
     }
 
-    .table-link-btn:hover {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    /* Empty & Loading States */
+    /* Empty State */
     .state-box {
-      margin-top: 24px;
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
+      margin-top: 20px;
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border);
       border-radius: var(--radius-lg);
-      padding: 48px 24px;
+      padding: 48px 20px;
       text-align: center;
       color: var(--text-muted);
     }
@@ -706,7 +1118,7 @@
     }
 
     footer {
-      margin-top: 48px;
+      margin-top: 36px;
       text-align: center;
       font-size: 12.5px;
       color: var(--text-muted);
@@ -721,16 +1133,179 @@
       text-decoration: underline;
     }
 
-    @media (max-width: 640px) {
-      .header-inner {
-        flex-direction: column;
-        align-items: flex-start;
+    /* =========================================================
+       RESPONSIVE BREAKPOINTS: TABLET & SMARTPHONE
+       ========================================================= */
+
+    /* Tablet (640px ~ 1023px) */
+    @media (max-width: 1023px) {
+      .container {
+        padding: 16px 16px 56px;
       }
+
+      .folder-sheet {
+        padding: 18px 20px 24px;
+      }
+
+      .side-nav-arrow {
+        display: none;
+      }
+
+      .slide-inner {
+        padding: 24px 26px 26px;
+      }
+
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Smartphone (<= 639px) */
+    @media (max-width: 639px) {
+      .header-inner {
+        padding: 12px 14px;
+      }
+
+      .brand-logo {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+      }
+
+      .brand-text h1 {
+        font-size: 16.5px;
+      }
+
+      .brand-text p {
+        display: none;
+      }
+
+      .icon-btn {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+
+      .container {
+        padding: 12px 12px 48px;
+      }
+
+      .folder-tab {
+        padding: 8px 13px 9px;
+        font-size: 12.5px;
+        gap: 6px;
+      }
+
+      .folder-tab.active {
+        padding-top: 10px;
+      }
+
+      .folder-sheet {
+        padding: 16px 14px 20px;
+        border-radius: 0 14px 16px 16px;
+      }
+
+      .deck-header {
+        gap: 12px;
+        padding-bottom: 14px;
+      }
+
+      .deck-stats {
+        width: 100%;
+      }
+
+      .stat-chip {
+        flex: 1;
+        padding: 6px 10px;
+      }
+
+      .controls-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-box {
+        max-width: 100%;
+        flex: 1 1 auto;
+      }
+
+      .mode-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .view-switcher {
+        width: 100%;
+      }
+
+      .view-btn {
+        flex: 1;
+        text-align: center;
+      }
+
+      .theme-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+
+      .theme-filters::-webkit-scrollbar {
+        display: none;
+      }
+
+      .theme-pill {
+        flex-shrink: 0;
+      }
+
+      .slide-card {
+        min-height: 360px;
+        border-radius: 16px;
+      }
+
+      .slide-inner {
+        padding: 18px 16px 20px;
+        gap: 16px;
+      }
+
+      .slide-headline {
+        font-size: 18.5px;
+        line-height: 1.4;
+      }
+
+      .slide-description {
+        font-size: 14px;
+        line-height: 1.68;
+      }
+
+      .slide-bottom {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-top: 14px;
+      }
+
+      .metric-pill {
+        font-size: 12px;
+        padding: 7px 11px;
+      }
+
+      .slide-cta-btn {
+        width: 100%;
+        padding: 11px 16px;
+      }
+
+      .slide-hint-text {
+        display: none;
+      }
+
+      .nav-step-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 10px 12px;
+      }
+
       .cards-grid {
         grid-template-columns: 1fr;
-      }
-      .week-summary-card {
-        padding: 16px;
       }
     }
   </style>
@@ -742,7 +1317,7 @@
         <div class="brand-logo">까</div>
         <div class="brand-text">
           <h1>까발뉴스 <span class="brand-badge">ARCHIVE</span></h1>
-          <p>주간 글로벌·국내 IT · AI · Tech 바이럴 &amp; 인사이트 아카이브</p>
+          <p>주간 글로벌·국내 IT · AI · Tech 바이럴 &amp; 인사이트 슬라이드 아카이브</p>
         </div>
       </a>
       <div class="header-actions">
@@ -757,48 +1332,60 @@
       <button class="banner-close" id="closeBannerBtn" aria-label="닫기">✕</button>
     </div>
 
-    <section class="tabs-section" aria-label="주차별 아카이브 선택">
-      <div class="tabs-label">
-        <span>주차별 누적 아카이브</span>
+    <!-- Cumulative Archive Folder Tabs -->
+    <section class="archive-folder-wrapper" aria-label="주차별 누적 아카이브 탭">
+      <div class="folder-tabs-header">
+        <span class="folder-tabs-caption">🗂️ 주차별 누적 아카이브 탭</span>
+        <div class="folder-scroll-controls">
+          <button class="tab-scroll-btn" id="tabScrollLeftBtn" title="이전 탭 보기" aria-label="이전 탭 보기">◀</button>
+          <button class="tab-scroll-btn" id="tabScrollRightBtn" title="다음 탭 보기" aria-label="다음 탭 보기">▶</button>
+        </div>
       </div>
-      <div class="week-tabs" id="weekTabs"></div>
-    </section>
 
-    <section class="week-summary-card" id="weekSummaryCard">
-      <div class="week-summary-main">
-        <div class="week-meta">
-          <h2 class="week-title" id="activeWeekTitle">불러오는 중...</h2>
-          <span class="week-date" id="activeWeekDate"></span>
+      <div class="folder-tabs-bar" id="weekTabs" role="tablist"></div>
+
+      <!-- Folder Content Sheet -->
+      <div class="folder-sheet">
+        <div class="deck-header">
+          <div class="deck-header-main">
+            <div class="deck-meta-row">
+              <h2 class="deck-title" id="activeWeekTitle">불러오는 중...</h2>
+              <span class="deck-date-pill" id="activeWeekDate"></span>
+            </div>
+            <p class="deck-summary" id="activeWeekDesc">주차별 마크다운 아카이브를 불러오고 있습니다.</p>
+          </div>
+          <div class="deck-stats">
+            <div class="stat-chip">
+              <div class="stat-chip-num" id="statTotalTopics">0</div>
+              <div class="stat-chip-label">선정 주제</div>
+            </div>
+            <div class="stat-chip">
+              <div class="stat-chip-num" id="statThemeCount">0</div>
+              <div class="stat-chip-label">테마 분류</div>
+            </div>
+          </div>
         </div>
-        <p class="week-desc" id="activeWeekDesc">주차별 마크다운 데이터를 불러오고 있습니다.</p>
-      </div>
-      <div class="week-stats">
-        <div class="stat-box">
-          <div class="stat-num" id="statTotalTopics">0</div>
-          <div class="stat-label">선정 주제</div>
+
+        <div class="deck-controls">
+          <div class="controls-row">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchInput" placeholder="제목, 내용, 테마, 정량 지표 검색..." />
+            </div>
+            <div class="mode-actions">
+              <div class="view-switcher" role="group" aria-label="보기 방식 선택">
+                <button class="view-btn active" data-view="slideshow">🎞️ 슬라이드쇼</button>
+                <button class="view-btn" data-view="grid">🗂️ 전체 카드</button>
+              </div>
+            </div>
+          </div>
+          <div class="theme-filters" id="themeFilters"></div>
         </div>
-        <div class="stat-box">
-          <div class="stat-num" id="statThemeCount">0</div>
-          <div class="stat-label">테마 분류</div>
-        </div>
+
+        <!-- Dynamic Slide or Grid Area -->
+        <section id="contentArea"></section>
       </div>
     </section>
-
-    <section class="controls-bar">
-      <div class="controls-top">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input type="text" id="searchInput" placeholder="제목, 내용, 테마, 정량 지표 검색..." />
-        </div>
-        <div class="view-switcher" role="group" aria-label="보기 방식 선택">
-          <button class="view-btn active" data-view="card">카드 뷰</button>
-          <button class="view-btn" data-view="table">테이블 뷰</button>
-        </div>
-      </div>
-      <div class="theme-filters" id="themeFilters"></div>
-    </section>
-
-    <section id="contentArea"></section>
 
     <footer>
       까발뉴스 (KKABAL NEWS) · <a href="https://github.com/ybcho/kabalstory" target="_blank" rel="noopener noreferrer">ybcho/kabalstory</a> 저장소의 <code>weeks/</code> 폴더에 <code>.md</code> 파일을 업로드하면 새 주차 탭이 자동으로 누적됩니다.
@@ -807,7 +1394,7 @@
 
   <script>
     /**
-     * GitHub Pages 저장소 설정 (https://github.com/ybcho/kabalstory)
+     * GitHub Pages 저장소 설정
      */
     const GITHUB_CONFIG = {
       owner: 'ybcho',
@@ -816,44 +1403,48 @@
       folder: 'weeks'
     };
 
-    // 샘플 미리보기 데이터 (weeks/ 폴더에 .md 파일이 아직 업로드되지 않았을 때만 표시)
+    // 샘플 미리보기 데이터 (weeks/ 폴더가 비어 있거나 API 조회 실패 시 폴백 표시)
     const SAMPLE_MARKDOWN_FILES = [
       {
         filename: '2026-12-w2.md',
         content: `---
 week: 2026년 12월 2주차
 date: 2026-12-13
-summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안·권한 논쟁, 초음파·빛 기반 차세대 하드웨어 발명 특허, AI 데이터센터 전력망 병목을 둘러싼 빅테크의 비공개 원전·배터리 확보전, 그리고 휴머노이드 가정용 로봇의 실사용 후기가 글로벌 및 국내 테크 커뮤니티를 뜨겁게 달궜습니다.
+summary: 2026년 12월 둘째 주는 로컬 LLM 실사용 스택, 바이브 코딩 스펙트럼 논쟁, IIS 제로데이(NemesIIS) 긴급 패치, 미 백악관·NSA의 양자내성암호(PQC) 전환 촉구, 그리고 엔비디아의 OpenAI 지급보증 리스크가 테크 커뮤니티를 뜨겁게 달궜습니다.
 ---
 
-## 1. [AI·에이전트] "내 은행 앱까지 대신 클릭해도 될까?" — 백그라운드 자율 브라우저 에이전트 권한 논쟁
-- **요약**: 사용자의 명시적 승인 없이 백그라운드 탭에서 쇼핑 결제, 구독 해지, 이메일 회신까지 연쇄 실행하는 차세대 컴퓨터 유즈(Computer-Use) 에이전트가 확산되면서 보안 사고 책임 소재를 두고 격론이 벌어졌습니다. 편의성 극대화라는 찬성 측과 프롬프트 인젝션 한 번으로 계좌가 털릴 수 있다는 보안 업계의 경고가 정면 충돌했습니다.
-- **정량근거**: Hacker News 1,680포인트 · 댓글 1,120개 · X 조회수 490만
+## 1. [AI·에이전트] 2026년 12월 로컬 LLM 실사용 순위: GPT-OSS-20B·Gemma4-26B·Qwen3.8-27B 3파전
+- **요약**: r/LocalLLaMA에서 2026년 12월 기준 개발자들이 실제로 로컬 환경에서 구동하는 주력 모델 조사 결과, 추론 효율이 뛰어난 GPT-OSS-20B, 빠른 응답 속도의 Gemma4-26B, 고난도 작업용 Qwen3.8-27B 조합이 표준 스택으로 자리 잡았습니다.
+- **정량근거**: Reddit r/LocalLLaMA 12월 주간 핵심 스레드 · 댓글 수백 건 돌파
 - **유형**: 고정
-- **링크**: https://news.ycombinator.com/item?id=50810899
+- **링크**: https://www.reddit.com/r/LocalLLaMA/comments/1yhierz/what_local_models_do_you_currently_use_december/
 
-## 2. [발명·특허·가젯] 유리창에 붙이기만 하면 실내 조명으로 스마트폰을 무선 충전하는 '투명 메타렌즈 집광 필름' 특허
-- **요약**: 가시광선은 90% 이상 투과시켜 시야를 가리지 않으면서 적외선·자외선 파장만 굴절시켜 창틀 초소형 태양전지로 모으는 나노 구조 필름 특허가 공개되었습니다. 별도 전원선 없이 스마트 블라인드·IoT 센서와 보조 배터리를 상시 충전할 수 있어 건축·가젯 커뮤니티에서 큰 화제를 모았습니다.
-- **정량근거**: Reddit r/gadgets 2.4만 업보트 · 특허 인용 및 관련 영상 조회수 310만
+## 2. [개발·인프라] 코딩과 '바이브 코딩(Vibe Coding)' 사이의 스펙트럼 논쟁
+- **요약**: LLM 기반 코드 생성이 일상화되면서 개발자 역할을 '직접 코딩'과 '바이브 코딩'의 이분법으로 나누는 시각에 반박하며, 인간의 통제 수준과 검증 책임에 따른 연속적 스펙트럼으로 이해해야 한다는 글이 GeekNews에서 큰 공감을 얻었습니다.
+- **정량근거**: GeekNews 주간 인기 토픽 (Topic #38410)
 - **유형**: 고정
-- **링크**: https://www.reddit.com/r/gadgets/comments/1xm6ok2/apple_homeview_ultra_drone_and_laundryfolding/
+- **링크**: https://news.hada.io/topic?id=38410
 
-## 3. [신규: 로보틱스·피지컬AI] 빨래 개기와 식기세척기 정리를 40분 만에 끝낸 가정용 휴머노이드 1개월 실사용기
-- **요약**: 베타 테스터 가정에 배치된 이족·휠 하이브리드 가정용 로봇이 시연 영상이 아닌 실제 어지러운 거실에서 옷을 개고 깨지기 쉬운 유리컵을 정리하는 무편집 타임랩스가 공개되었습니다. 아직 속도는 느리지만 원격 조종 없이 자율 판단으로 가사를 완수한 첫 사례라며 큰 주목을 받았습니다.
-- **정량근거**: 유튜브·X 합산 조회수 840만 · Reddit r/robotics 1.5만 업보트
+## 3. [신규: 양자·암호보안] 미 백악관 ONCD·NSA·CISA 공동 성명: "AI의 암호 해독 진전, 양자내성암호(PQC) 전환 서둘러야"
+- **요약**: 미국 국가사이버국장실(ONCD)과 NSA·CISA가 AI 연구 과정에서 현행 공개키 암호 체계의 보안 여유를 줄이는 발견이 공유되었다며 PQC 전환 가속을 촉구하자, ECDSA 256비트 안전성 여부를 둘러싸고 국내외 보안 업계가 술렁였습니다.
+- **정량근거**: GeekNews Topic #38442 · Hacker News · r/artificial 동시 화제
 - **유형**: 신규
-- **링크**: https://www.reddit.com/r/robotics/
+- **링크**: https://news.hada.io/topic?id=38442
 `
       }
     ];
 
-    // State
+    // Application State
     let state = {
       weeks: [],
-      activeWeekId: '', // 'ALL' or week filename/id
+      activeWeekId: '',
       activeTheme: 'ALL',
       searchQuery: '',
-      viewMode: 'card',
+      viewMode: 'slideshow', // 'slideshow' | 'grid'
+      currentSlideIndex: 0,
+      slideDirection: 'next', // 'next' | 'prev'
+      autoPlayTimer: null,
+      isAutoPlaying: false,
       isDemo: false
     };
 
@@ -1107,7 +1698,13 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
         .map(w => {
           const isActive = state.activeWeekId === w.id;
           return `
-            <button class="week-tab ${isActive ? 'active' : ''}" data-week="${escapeHtml(w.id)}">
+            <button
+              class="folder-tab ${isActive ? 'active' : ''}"
+              role="tab"
+              aria-selected="${isActive}"
+              data-week="${escapeHtml(w.id)}"
+            >
+              <span class="tab-icon">${isActive ? '📂' : '📁'}</span>
               <span>${escapeHtml(w.week)}</span>
               <span class="count">${w.items.length}</span>
             </button>
@@ -1116,9 +1713,16 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
         .join('');
 
       if (state.weeks.length > 1) {
+        const isAllActive = state.activeWeekId === 'ALL';
         html += `
-          <button class="week-tab ${state.activeWeekId === 'ALL' ? 'active' : ''}" data-week="ALL">
-            <span>📚 전체 누적 보기</span>
+          <button
+            class="folder-tab ${isAllActive ? 'active' : ''}"
+            role="tab"
+            aria-selected="${isAllActive}"
+            data-week="ALL"
+          >
+            <span class="tab-icon">📚</span>
+            <span>전체 누적</span>
             <span class="count">${totalAll}</span>
           </button>
         `;
@@ -1126,12 +1730,16 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
 
       container.innerHTML = html;
 
-      container.querySelectorAll('.week-tab').forEach(btn => {
+      container.querySelectorAll('.folder-tab').forEach(btn => {
         btn.addEventListener('click', () => {
+          stopAutoPlay();
           state.activeWeekId = btn.dataset.week;
           state.activeTheme = 'ALL';
+          state.currentSlideIndex = 0;
+          state.slideDirection = 'next';
           updateUrlQuery(state.activeWeekId);
           renderAll();
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         });
       });
     }
@@ -1159,7 +1767,7 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
       if (state.activeWeekId === 'ALL') {
         titleEl.textContent = `전체 누적 아카이브 (${state.weeks.length}개 주차)`;
         dateEl.textContent = `${state.weeks[state.weeks.length - 1]?.date || ''} ~ ${state.weeks[0]?.date || ''}`;
-        descEl.textContent = '지금까지 발행된 모든 주차의 IT·AI·Tech 바이럴 주제를 한눈에 모아보고 테마별로 필터링할 수 있습니다.';
+        descEl.textContent = '지금까지 발행된 모든 주차의 IT·AI·Tech 바이럴 주제를 슬라이드쇼로 넘겨보거나 테마별로 필터링할 수 있습니다.';
       } else {
         const currentWeek = state.weeks.find(w => w.id === state.activeWeekId);
         if (currentWeek) {
@@ -1209,7 +1817,10 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
 
       container.querySelectorAll('.theme-pill').forEach(btn => {
         btn.addEventListener('click', () => {
+          stopAutoPlay();
           state.activeTheme = btn.dataset.theme;
+          state.currentSlideIndex = 0;
+          state.slideDirection = 'next';
           renderThemeFilters();
           renderContentArea();
         });
@@ -1233,11 +1844,61 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
       });
     }
 
+    function goToSlide(index, direction = 'next') {
+      const filtered = getFilteredItems();
+      if (filtered.length === 0) return;
+      const clamped = Math.max(0, Math.min(index, filtered.length - 1));
+      state.currentSlideIndex = clamped;
+      state.slideDirection = direction;
+      renderContentArea();
+    }
+
+    function stepSlide(delta) {
+      const filtered = getFilteredItems();
+      if (filtered.length === 0) return;
+      const nextIdx = state.currentSlideIndex + delta;
+      if (nextIdx < 0 || nextIdx >= filtered.length) return;
+      goToSlide(nextIdx, delta > 0 ? 'next' : 'prev');
+    }
+
+    function toggleAutoPlay() {
+      if (state.isAutoPlaying) {
+        stopAutoPlay();
+        renderContentArea();
+        return;
+      }
+      const filtered = getFilteredItems();
+      if (filtered.length <= 1) return;
+
+      state.isAutoPlaying = true;
+      state.autoPlayTimer = setInterval(() => {
+        const currentList = getFilteredItems();
+        if (currentList.length <= 1) {
+          stopAutoPlay();
+          return;
+        }
+        const nextIdx = (state.currentSlideIndex + 1) % currentList.length;
+        state.currentSlideIndex = nextIdx;
+        state.slideDirection = 'next';
+        renderContentArea();
+      }, 6000);
+      renderContentArea();
+    }
+
+    function stopAutoPlay() {
+      if (state.autoPlayTimer) {
+        clearInterval(state.autoPlayTimer);
+        state.autoPlayTimer = null;
+      }
+      state.isAutoPlaying = false;
+    }
+
     function renderContentArea() {
       const area = document.getElementById('contentArea');
       const filtered = getFilteredItems();
 
       if (filtered.length === 0) {
+        stopAutoPlay();
         area.innerHTML = `
           <div class="state-box">
             <h3>조건에 일치하는 주제가 없습니다</h3>
@@ -1247,93 +1908,222 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
         return;
       }
 
-      if (state.viewMode === 'table') {
+      if (state.currentSlideIndex >= filtered.length) {
+        state.currentSlideIndex = 0;
+      }
+
+      // Overview Grid View
+      if (state.viewMode === 'grid') {
         area.innerHTML = `
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th style="width: 56px;">No.</th>
-                  <th style="width: 150px;">테마</th>
-                  <th>주제 및 핵심 요약</th>
-                  <th style="width: 220px;">정량적 선정 사유</th>
-                  <th style="width: 100px;">원문</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${filtered
-                  .map(
-                    (item, idx) => `
-                  <tr>
-                    <td><strong>${state.activeWeekId === 'ALL' ? idx + 1 : item.num}</strong></td>
-                    <td>
+          <div class="cards-grid">
+            ${filtered
+              .map(
+                (item, idx) => `
+              <article class="topic-card" data-slide-idx="${idx}">
+                <div>
+                  <div class="card-top">
+                    <span class="card-num">#${String(idx + 1).padStart(2, '0')}</span>
+                    <div class="badges-wrap">
+                      ${state.activeWeekId === 'ALL' ? `<span class="week-mini-badge">${escapeHtml(item.weekLabel)}</span>` : ''}
                       <span class="theme-badge ${item.isNewTheme ? 'is-new' : ''}">
                         ${item.isNewTheme ? 'NEW · ' : ''}${escapeHtml(item.theme)}
                       </span>
-                      ${state.activeWeekId === 'ALL' ? `<div style="margin-top:6px;"><span class="week-mini-badge">${escapeHtml(item.weekLabel)}</span></div>` : ''}
-                    </td>
-                    <td>
-                      <div class="td-title">${escapeHtml(item.title)}</div>
-                      <div class="td-summary">${escapeHtml(item.summary)}</div>
-                    </td>
-                    <td>
-                      ${item.metric ? `<span class="metric-pill">📊 ${escapeHtml(item.metric)}</span>` : '-'}
-                    </td>
-                    <td>
-                      ${
-                        item.link
-                          ? `<a class="table-link-btn" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">보기 ↗</a>`
-                          : '-'
-                      }
-                    </td>
-                  </tr>
-                `
-                  )
-                  .join('')}
-              </tbody>
-            </table>
+                    </div>
+                  </div>
+                  <h3 class="card-title">${escapeHtml(item.title)}</h3>
+                  <p class="card-summary">${escapeHtml(item.summary)}</p>
+                </div>
+                <div class="card-footer">
+                  ${item.metric ? `<div class="card-metric-compact">📊 ${escapeHtml(item.metric)}</div>` : ''}
+                  <div class="card-actions-row">
+                    <span class="open-slide-mini">슬라이드로 보기 →</span>
+                    ${
+                      item.link
+                        ? `<a class="source-link-mini" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">원문 ↗</a>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              </article>
+            `
+              )
+              .join('')}
           </div>
         `;
+
+        area.querySelectorAll('.topic-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const targetIdx = parseInt(card.dataset.slideIdx, 10);
+            state.viewMode = 'slideshow';
+            document.querySelectorAll('.view-btn').forEach(b => {
+              b.classList.toggle('active', b.dataset.view === 'slideshow');
+            });
+            goToSlide(targetIdx, 'next');
+          });
+        });
         return;
       }
 
-      // Default: Card Grid View
+      // Default: Interactive Slideshow View
+      const idx = state.currentSlideIndex;
+      const total = filtered.length;
+      const item = filtered[idx];
+      const progressPct = ((idx + 1) / total) * 100;
+      const animClass = state.slideDirection === 'prev' ? 'anim-prev' : 'anim-next';
+
       area.innerHTML = `
-        <div class="cards-grid">
-          ${filtered
-            .map(
-              (item, idx) => `
-            <article class="topic-card">
-              <div>
-                <div class="card-top">
-                  <span class="card-num">#${String(state.activeWeekId === 'ALL' ? idx + 1 : item.num).padStart(2, '0')}</span>
-                  <div class="badges-wrap">
-                    ${state.activeWeekId === 'ALL' ? `<span class="week-mini-badge">${escapeHtml(item.weekLabel)}</span>` : ''}
+        <div class="slideshow-wrapper">
+          <div class="slideshow-stage-container">
+            <button
+              class="side-nav-arrow prev"
+              id="sidePrevBtn"
+              ${idx === 0 ? 'disabled' : ''}
+              title="이전 슬라이드 (←)"
+              aria-label="이전 슬라이드"
+            >‹</button>
+
+            <article class="slide-card" id="activeSlideCard">
+              <div class="slide-progress-track">
+                <div class="slide-progress-fill" style="width: ${progressPct}%;"></div>
+              </div>
+
+              <div class="slide-inner ${animClass}">
+                <div class="slide-top-bar">
+                  <div class="slide-badges-left">
+                    <span class="slide-counter-badge">SLIDE ${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
                     <span class="theme-badge ${item.isNewTheme ? 'is-new' : ''}">
                       ${item.isNewTheme ? 'NEW · ' : ''}${escapeHtml(item.theme)}
                     </span>
+                    ${state.activeWeekId === 'ALL' ? `<span class="week-mini-badge">${escapeHtml(item.weekLabel)}</span>` : ''}
+                  </div>
+                  <div class="slide-tools-right">
+                    <button class="autoplay-btn ${state.isAutoPlaying ? 'playing' : ''}" id="autoPlayToggleBtn" type="button">
+                      ${state.isAutoPlaying ? '⏸ 일시정지' : '▶ 자동재생'}
+                    </button>
                   </div>
                 </div>
-                <h3 class="card-title" style="margin-top: 10px;">${escapeHtml(item.title)}</h3>
-                <p class="card-summary" style="margin-top: 8px;">${escapeHtml(item.summary)}</p>
-              </div>
-              <div class="card-footer">
-                ${item.metric ? `<div class="metric-pill">📊 ${escapeHtml(item.metric)}</div>` : ''}
-                ${
-                  item.link
-                    ? `<a class="source-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
-                        <span>원문 및 커뮤니티 토론 보기</span>
-                        <span>↗</span>
-                      </a>`
-                    : ''
-                }
+
+                <div class="slide-body">
+                  <h3 class="slide-headline">${escapeHtml(item.title)}</h3>
+                  <p class="slide-description">${escapeHtml(item.summary)}</p>
+                </div>
+
+                <div class="slide-bottom">
+                  ${item.metric ? `<div class="metric-pill">📊 ${escapeHtml(item.metric)}</div>` : '<div></div>'}
+                  ${
+                    item.link
+                      ? `<a class="slide-cta-btn" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
+                          <span>원문 및 커뮤니티 토론 바로가기</span>
+                          <span>↗</span>
+                        </a>`
+                      : ''
+                  }
+                </div>
               </div>
             </article>
-          `
-            )
-            .join('')}
+
+            <button
+              class="side-nav-arrow next"
+              id="sideNextBtn"
+              ${idx >= total - 1 ? 'disabled' : ''}
+              title="다음 슬라이드 (→)"
+              aria-label="다음 슬라이드"
+            >›</button>
+          </div>
+
+          <div class="slideshow-controls-footer">
+            <div class="nav-bar-row">
+              <button class="nav-step-btn" id="footerPrevBtn" ${idx === 0 ? 'disabled' : ''}>
+                <span>◀</span>
+                <span>이전 슬라이드</span>
+              </button>
+              <span class="slide-hint-text">키보드 좌우 방향키(← / →) 또는 터치 스와이프로 슬라이드를 넘길 수 있습니다</span>
+              <button class="nav-step-btn" id="footerNextBtn" ${idx >= total - 1 ? 'disabled' : ''}>
+                <span>다음 슬라이드</span>
+                <span>▶</span>
+              </button>
+            </div>
+
+            <div class="filmstrip-track" id="filmstripTrack" aria-label="슬라이드 번호 빠른 이동">
+              ${filtered
+                .map(
+                  (slideItem, sIdx) => `
+                <button
+                  class="filmstrip-item ${sIdx === idx ? 'active' : ''}"
+                  data-slide-idx="${sIdx}"
+                  title="${escapeHtml(slideItem.title)}"
+                >
+                  ${slideItem.isNewTheme ? '<span class="new-indicator"></span>' : ''}
+                  <span>${String(sIdx + 1).padStart(2, '0')}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
         </div>
       `;
+
+      // Bind Slide Controls
+      const prevHandler = () => {
+        stopAutoPlay();
+        stepSlide(-1);
+      };
+      const nextHandler = () => {
+        stopAutoPlay();
+        stepSlide(1);
+      };
+
+      document.getElementById('sidePrevBtn')?.addEventListener('click', prevHandler);
+      document.getElementById('sideNextBtn')?.addEventListener('click', nextHandler);
+      document.getElementById('footerPrevBtn')?.addEventListener('click', prevHandler);
+      document.getElementById('footerNextBtn')?.addEventListener('click', nextHandler);
+      document.getElementById('autoPlayToggleBtn')?.addEventListener('click', toggleAutoPlay);
+
+      area.querySelectorAll('.filmstrip-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopAutoPlay();
+          const targetIdx = parseInt(btn.dataset.slideIdx, 10);
+          goToSlide(targetIdx, targetIdx >= state.currentSlideIndex ? 'next' : 'prev');
+        });
+      });
+
+      // Keep active filmstrip item visible
+      const activePill = area.querySelector('.filmstrip-item.active');
+      activePill?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+      // Touch Swipe Support for Smartphone & Tablet
+      const slideCard = document.getElementById('activeSlideCard');
+      if (slideCard) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        slideCard.addEventListener(
+          'touchstart',
+          e => {
+            touchStartX = e.changedTouches[0].clientX;
+            touchStartY = e.changedTouches[0].clientY;
+          },
+          { passive: true }
+        );
+
+        slideCard.addEventListener(
+          'touchend',
+          e => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              stopAutoPlay();
+              if (dx < 0) {
+                stepSlide(1);
+              } else {
+                stepSlide(-1);
+              }
+            }
+          },
+          { passive: true }
+        );
+      }
     }
 
     function renderAll() {
@@ -1353,14 +2143,17 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
         .replace(/'/g, '&#39;');
     }
 
-    // Event Listeners
+    // Global Event Listeners
     document.getElementById('searchInput').addEventListener('input', e => {
+      stopAutoPlay();
       state.searchQuery = e.target.value;
+      state.currentSlideIndex = 0;
       renderContentArea();
     });
 
     document.querySelectorAll('.view-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        stopAutoPlay();
         document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.viewMode = btn.dataset.view;
@@ -1370,6 +2163,30 @@ summary: 2026년 12월 둘째 주는 브라우저 제어 에이전트의 보안�
 
     document.getElementById('closeBannerBtn').addEventListener('click', () => {
       document.getElementById('statusBanner').classList.add('hidden');
+    });
+
+    // Folder Tabs Horizontal Scroll Buttons
+    document.getElementById('tabScrollLeftBtn').addEventListener('click', () => {
+      document.getElementById('weekTabs').scrollBy({ left: -240, behavior: 'smooth' });
+    });
+
+    document.getElementById('tabScrollRightBtn').addEventListener('click', () => {
+      document.getElementById('weekTabs').scrollBy({ left: 240, behavior: 'smooth' });
+    });
+
+    // PC Keyboard Left / Right Navigation
+    document.addEventListener('keydown', e => {
+      if (state.viewMode !== 'slideshow') return;
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+      if (e.key === 'ArrowLeft') {
+        stopAutoPlay();
+        stepSlide(-1);
+      } else if (e.key === 'ArrowRight') {
+        stopAutoPlay();
+        stepSlide(1);
+      }
     });
 
     // Dark Mode Toggle
