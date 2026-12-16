@@ -1498,9 +1498,7 @@ summary: 로컬 LLM 실사용 스택, 바이브 코딩 스펙트럼 논쟁, 미 
 
     // Parse daily .md file content
     function parseDailyMarkdown(rawText, filename) {
-      let text = rawText.replace(/
-/g, '
-').trim();
+      let text = rawText.replace(/\r\n/g, '\n').trim();
       let meta = {
         day: '',
         week: '',
@@ -1510,13 +1508,11 @@ summary: 로컬 LLM 실사용 스택, 바이브 코딩 스펙트럼 논쟁, 미 
 
       // Extract YAML frontmatter if present
       if (text.startsWith('---')) {
-        const endIdx = text.indexOf('
----', 3);
+        const endIdx = text.indexOf('\n---', 3);
         if (endIdx !== -1) {
           const fmBlock = text.slice(3, endIdx).trim();
           text = text.slice(endIdx + 4).trim();
-          fmBlock.split('
-').forEach(line => {
+          fmBlock.split('\n').forEach(line => {
             const colonIdx = line.indexOf(':');
             if (colonIdx !== -1) {
               const key = line.slice(0, colonIdx).trim().toLowerCase();
@@ -1560,12 +1556,10 @@ summary: 로컬 LLM 실사용 스택, 바이브 코딩 스펙트럼 논쟁, 미 
 
       // Parse sections starting with ##
       const items = [];
-      const blocks = text.split(/
-(?=##\s+)/);
+      const blocks = text.split(/\n(?=##\s+)/);
 
       blocks.forEach((block, idx) => {
-        const lines = block.trim().split('
-');
+        const lines = block.trim().split('\n');
         const headerLine = lines[0].trim();
         if (!headerLine.startsWith('## ')) return;
 
@@ -1674,41 +1668,90 @@ summary: 로컬 LLM 실사용 스택, 바이브 코딩 스펙트럼 논쟁, 미 
       return await rawRes.text();
     }
 
+    // GitHub Contents API에서 days/ 폴더의 .md 목록 조회 (main -> master 폴백 지원)
+    async function fetchMarkdownFileList(cfg) {
+      const branchesToTry = [cfg.branch, cfg.branch === 'main' ? 'master' : 'main'];
+      let lastError = null;
+
+      for (const branchName of branchesToTry) {
+        try {
+          const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.folder}?ref=${branchName}`;
+          const res = await fetch(apiUrl, {
+            headers: { Accept: 'application/vnd.github.v3+json' }
+          });
+          if (res.ok) {
+            const files = await res.json();
+            if (Array.isArray(files)) {
+              cfg.branch = branchName;
+              return files.filter(f => f.type === 'file' && f.name.toLowerCase().endsWith('.md'));
+            }
+          } else {
+            lastError = new Error(`GitHub API HTTP ${res.status} (branch: ${branchName})`);
+          }
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      // GitHub API 호출 제한(403) 등 예외 상황 시 최근 14일간 날짜 파일(YYYY-MM-DD.md) 직접 탐색 폴백
+      const probedFiles = [];
+      const now = new Date();
+      for (let offset = 0; offset < 14; offset++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - offset);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const fname = `${iso}.md`;
+        try {
+          const testUrl = window.location.protocol !== 'file:'
+            ? `./${cfg.folder}/${fname}?t=${Date.now()}`
+            : `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/${cfg.folder}/${fname}?t=${Date.now()}`;
+          const headRes = await fetch(testUrl, { method: 'HEAD' });
+          if (headRes.ok) {
+            probedFiles.push({ name: fname, type: 'file' });
+          }
+        } catch (e) {
+          // Ignore missing date file
+        }
+      }
+
+      if (probedFiles.length > 0) {
+        return probedFiles;
+      }
+
+      if (lastError) throw lastError;
+      return [];
+    }
+
     // Load markdown files from GitHub repository days/ directory
     async function loadArchiveData() {
       const cfg = getRepoConfig();
+      let fetchErrorMsg = '';
 
       if (cfg.owner && cfg.repo) {
         try {
-          const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.folder}?ref=${cfg.branch}`;
-          const res = await fetch(apiUrl);
-          if (res.ok) {
-            const files = await res.json();
-            const mdFiles = Array.isArray(files)
-              ? files.filter(f => f.type === 'file' && f.name.toLowerCase().endsWith('.md'))
-              : [];
+          const mdFiles = await fetchMarkdownFileList(cfg);
 
-            if (mdFiles.length > 0) {
-              const loadedDays = await Promise.all(
-                mdFiles.map(async f => {
-                  const mdText = await fetchMarkdownText(f, cfg);
-                  return parseDailyMarkdown(mdText, f.name);
-                })
-              );
+          if (mdFiles.length > 0) {
+            const loadedDays = await Promise.all(
+              mdFiles.map(async f => {
+                const mdText = await fetchMarkdownText(f, cfg);
+                return parseDailyMarkdown(mdText, f.name);
+              })
+            );
 
-              loadedDays.sort((a, b) => {
-                const dateDiff = b.date.localeCompare(a.date);
-                if (dateDiff !== 0) return dateDiff;
-                return b.filename.localeCompare(a.filename, undefined, { numeric: true });
-              });
-              state.days = loadedDays;
-              state.isDemo = false;
-              initSelectionFromUrl();
-              renderAll();
-              return;
-            }
+            loadedDays.sort((a, b) => {
+              const dateDiff = b.date.localeCompare(a.date);
+              if (dateDiff !== 0) return dateDiff;
+              return b.filename.localeCompare(a.filename, undefined, { numeric: true });
+            });
+            state.days = loadedDays;
+            state.isDemo = false;
+            initSelectionFromUrl();
+            renderAll();
+            return;
           }
         } catch (err) {
+          fetchErrorMsg = err && err.message ? ` (${err.message})` : '';
           console.warn('GitHub days 폴더 조회 중 샘플 모드로 전환:', err);
         }
       }
@@ -1723,7 +1766,7 @@ summary: 로컬 LLM 실사용 스택, 바이브 코딩 스펙트럼 논쟁, 미 
       state.isDemo = true;
 
       showBanner(
-        `현재 <a href="https://github.com/${cfg.owner}/${cfg.repo}" target="_blank" rel="noopener noreferrer">${cfg.owner}/${cfg.repo}</a>의 <code>${cfg.folder}/</code> 폴더에 업로드된 <code>.md</code> 파일이 없어 <strong>샘플 데이터</strong>를 표시하고 있습니다. 일일 <code>.md</code> 파일을 업로드하면 자동으로 실제 아카이브로 전환됩니다.`
+        `현재 <a href="https://github.com/${cfg.owner}/${cfg.repo}" target="_blank" rel="noopener noreferrer">${cfg.owner}/${cfg.repo}</a>의 <code>${cfg.folder}/</code> 폴더에 업로드된 <code>.md</code> 파일을 찾지 못해${escapeHtml(fetchErrorMsg)} <strong>샘플 데이터</strong>를 표시하고 있습니다. 일일 <code>.md</code> 파일을 업로드하면 자동으로 실제 아카이브로 전환됩니다.`
       );
 
       initSelectionFromUrl();
