@@ -6,7 +6,7 @@
   <title>까발뉴스 | 까뒤집는 발명특허 스토리, 주간 IT·AI·Tech 바이럴 아카이브</title>
   <meta name="description" content="매주 글로벌 및 국내에서 큰 반향을 일으킨 IT·AI·Tech 바이럴 이슈와 정량적 인사이트 아카이브" />
   <meta property="og:title" content="까발뉴스 | 주간 IT·AI·Tech 바이럴 아카이브" />
-  <meta property="og:description" content="주차별 IT·AI·Tech 핫이슈 요약, 정량 지표, 원문 링크를 슬라이드쇼로 한눈에 확인하세요." />
+  <meta property="og:description" content="매일 IT·AI·Tech 핫이슈 요약, 정량 지표, 원문 링크를 슬라이드쇼로 한눈에 확인하세요." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ybcho.github.io/kabalstory/" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -1317,7 +1317,7 @@
         <div class="brand-logo">까</div>
         <div class="brand-text">
           <h1>까발뉴스 <span class="brand-badge">ARCHIVE</span></h1>
-          <p>주간 글로벌·국내 IT · AI · Tech 바이럴 &amp; 인사이트 슬라이드 아카이브</p>
+          <p>일일 글로벌·국내 IT · AI · Tech 바이럴 &amp; 인사이트 슬라이드 아카이브</p>
         </div>
       </a>
       <div class="header-actions">
@@ -1333,9 +1333,9 @@
     </div>
 
     <!-- Cumulative Archive Folder Tabs -->
-    <section class="archive-folder-wrapper" aria-label="주차별 누적 아카이브 탭">
+    <section class="archive-folder-wrapper" aria-label="일별 누적 아카이브 탭">
       <div class="folder-tabs-header">
-        <span class="folder-tabs-caption">🗂️ 주차별 누적 아카이브 탭</span>
+        <span class="folder-tabs-caption">🗂️ 일별 누적 아카이브 탭</span>
         <div class="folder-scroll-controls">
           <button class="tab-scroll-btn" id="tabScrollLeftBtn" title="이전 탭 보기" aria-label="이전 탭 보기">◀</button>
           <button class="tab-scroll-btn" id="tabScrollRightBtn" title="다음 탭 보기" aria-label="다음 탭 보기">▶</button>
@@ -1352,7 +1352,7 @@
               <h2 class="deck-title" id="activeWeekTitle">불러오는 중...</h2>
               <span class="deck-date-pill" id="activeWeekDate"></span>
             </div>
-            <p class="deck-summary" id="activeWeekDesc">주차별 마크다운 아카이브를 불러오고 있습니다.</p>
+            <p class="deck-summary" id="activeWeekDesc">일별 마크다운 아카이브를 불러오고 있습니다.</p>
           </div>
           <div class="deck-stats">
             <div class="stat-chip">
@@ -1388,7 +1388,7 @@
     </section>
 
     <footer>
-      까발뉴스 (KKABAL NEWS) · <a href="https://github.com/ybcho/kabalstory" target="_blank" rel="noopener noreferrer">ybcho/kabalstory</a> 저장소의 <code>weeks/</code> 폴더에 <code>.md</code> 파일을 업로드하면 새 주차 탭이 자동으로 누적됩니다.
+      까발뉴스 (KKABAL NEWS) · <a href="https://github.com/ybcho/kabalstory" target="_blank" rel="noopener noreferrer">ybcho/kabalstory</a> 저장소의 <code>weeks/</code> 폴더에 <code>.md</code> 파일을 업로드하면 새 날짜 탭이 자동으로 누적됩니다.
     </footer>
   </main>
 
@@ -1408,7 +1408,7 @@
       {
         filename: '2026-12-w2.md',
         content: `---
-week: 2026년 12월 2주차
+week: 2026년 12월 13일
 date: 2026-12-13
 summary: 2026년 12월 둘째 주는 로컬 LLM 실사용 스택, 바이브 코딩 스펙트럼 논쟁, IIS 제로데이(NemesIIS) 긴급 패치, 미 백악관·NSA의 양자내성암호(PQC) 전환 촉구, 그리고 엔비디아의 OpenAI 지급보증 리스크가 테크 커뮤니티를 뜨겁게 달궜습니다.
 ---
@@ -1496,7 +1496,7 @@ summary: 2026년 12월 둘째 주는 로컬 LLM 실사용 스택, 바이브 코�
         }
       }
 
-      // Fallback week label from filename (e.g., 2026-12-w2.md -> 2026년 12월 2주차)
+      // Fallback week label from filename (e.g., 2026-12-w2.md -> 2026년 12월 13일)
       const baseId = filename.replace(/\.md$/i, '');
       if (!meta.week) {
         const m = baseId.match(/(\d{4})[-_.](\d{1,2})[-_.]w(\d+)(?:[-_.](\d+))?/i);
@@ -1765,9 +1765,9 @@ summary: 2026년 12월 둘째 주는 로컬 LLM 실사용 스택, 바이브 코�
       const uniqueThemes = new Set(items.map(i => i.theme));
 
       if (state.activeWeekId === 'ALL') {
-        titleEl.textContent = `전체 누적 아카이브 (${state.weeks.length}개 주차)`;
+        titleEl.textContent = `전체 누적 아카이브 (${state.weeks.length}개)`;
         dateEl.textContent = `${state.weeks[state.weeks.length - 1]?.date || ''} ~ ${state.weeks[0]?.date || ''}`;
-        descEl.textContent = '지금까지 발행된 모든 주차의 IT·AI·Tech 바이럴 주제를 슬라이드쇼로 넘겨보거나 테마별로 필터링할 수 있습니다.';
+        descEl.textContent = '지금까지 발행된 모든 날짜의 IT·AI·Tech 바이럴 주제를 슬라이드쇼로 넘겨보거나 테마별로 필터링할 수 있습니다.';
       } else {
         const currentWeek = state.weeks.find(w => w.id === state.activeWeekId);
         if (currentWeek) {
