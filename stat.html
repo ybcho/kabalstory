@@ -4421,192 +4421,304 @@ window.KABAL_TRACKER_CONFIG = {
   supabaseAnonKey: '${supaKey}',
   supabaseTable: '${state.config.supabaseTable || 'kabal_events'}'
 };
-<script>
-(() => {
-  const TRACKER_CONFIG = {
-    provider: 'gas', // 'gas' | 'supabase' | 'local'
-    gasEndpointUrl: '', // Apps Script Web App URL
-    supabaseUrl: '',    // 예: https://xxxx.supabase.co
-    supabaseAnonKey: '',
-    supabaseTable: 'kabal_events'
-  };
-  const LOCAL_KEY = 'kabal_local_events_v1';
+</script>`;
+    }
 
-  const getId = (storage, key, prefix) => {
-    try {
-      let id = storage.getItem(key);
-      if (!id) {
-        id = prefix + '_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-        storage.setItem(key, id);
+    function updateModalProviderUI(prov) {
+      state.modalProvider = prov;
+      document.querySelectorAll('.provider-option').forEach(el => {
+        el.classList.toggle('active', el.dataset.provider === prov);
+      });
+      document.getElementById('cfgGasBox').style.display = prov === 'gas' ? 'flex' : 'none';
+      document.getElementById('cfgSupabaseBox').style.display = prov === 'supabase' ? 'flex' : 'none';
+      document.getElementById('cfgLocalBox').style.display = prov === 'local' ? 'flex' : 'none';
+      if (prov === 'local') {
+        const cnt = readLocalEvents().length;
+        document.getElementById('localEventCountInfo').textContent = `현재 브라우저(localStorage)에 저장된 이벤트: ${fmtNum(cnt)}건`;
       }
-      return id;
-    } catch { return prefix + '_anon'; }
-  };
-
-  const visitor_id = getId(localStorage, 'kabal_visitor_id', 'v');
-  const session_id = getId(sessionStorage, 'kabal_session_id', 's');
-  const utm_source = new URLSearchParams(location.search).get('utm_source') || '';
-  const device = window.innerWidth <= 639 ? 'mobile' : (window.innerWidth <= 1023 ? 'tablet' : 'desktop');
-  const seenImpressions = new Set();
-
-  function cleanTheme(raw) {
-    return (raw || '').replace(/^NEW\s*·\s*/i, '').trim();
-  }
-
-  function currentDayId() {
-    return document.querySelector('.folder-tab.active')?.dataset.day || '';
-  }
-
-  function currentViewMode() {
-    return document.querySelector('.view-btn.active')?.dataset.view || 'slideshow';
-  }
-
-  function sendEvent(event_type, extra = {}) {
-    const payload = {
-      ts: new Date().toISOString(),
-      event_type,
-      session_id,
-      visitor_id,
-      referrer: document.referrer || '',
-      utm_source,
-      day_id: currentDayId(),
-      article_id: '',
-      article_title: '',
-      theme: '',
-      link_url: '',
-      view_mode: currentViewMode(),
-      device,
-      ...extra
-    };
-
-    try {
-      const list = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
-      list.push(payload);
-      if (list.length > 2000) list.splice(0, list.length - 2000);
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
-    } catch {}
-
-    if (TRACKER_CONFIG.provider === 'gas' && TRACKER_CONFIG.gasEndpointUrl) {
-      fetch(TRACKER_CONFIG.gasEndpointUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        keepalive: true,
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      }).catch(() => {});
-    } else if (TRACKER_CONFIG.provider === 'supabase' && TRACKER_CONFIG.supabaseUrl && TRACKER_CONFIG.supabaseAnonKey) {
-      const base = TRACKER_CONFIG.supabaseUrl.replace(/\/+$/, '');
-      fetch(`${base}/rest/v1/${encodeURIComponent(TRACKER_CONFIG.supabaseTable)}`, {
-        method: 'POST',
-        keepalive: true,
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: TRACKER_CONFIG.supabaseAnonKey,
-          Authorization: `Bearer ${TRACKER_CONFIG.supabaseAnonKey}`,
-          Prefer: 'return=minimal'
-        },
-        body: JSON.stringify(payload)
-      }).catch(() => {});
-    }
-  }
-
-  function activeSlideMeta() {
-    const card = document.getElementById('activeSlideCard');
-    if (!card) return null;
-    const title = card.querySelector('.slide-headline')?.textContent?.trim() || '';
-    if (!title) return null;
-    const theme = cleanTheme(card.querySelector('.theme-badge')?.textContent);
-    const link = card.querySelector('.slide-cta-btn')?.getAttribute('href') || '';
-    return { article_id: `${currentDayId()}:${title.slice(0, 32)}`, article_title: title, theme, link_url: link };
-  }
-
-  function trackCurrentSlide(type) {
-    const meta = activeSlideMeta();
-    if (!meta) return;
-    if (type === 'impression') {
-      const key = `${meta.article_id}`;
-      if (seenImpressions.has(key)) return;
-      seenImpressions.add(key);
-    }
-    sendEvent(type, meta);
-  }
-
-  // 1) 유입량(PV)
-  sendEvent('pageview');
-
-  // 2) 클릭 이벤트 위임
-  document.addEventListener('click', (e) => {
-    const themePill = e.target.closest('.theme-pill');
-    if (themePill && themePill.dataset.theme && themePill.dataset.theme !== 'ALL') {
-      return sendEvent('theme_click', { theme: themePill.dataset.theme });
+      syncTrackerSnippet();
     }
 
-    const slideCta = e.target.closest('.slide-cta-btn');
-    if (slideCta) {
-      const meta = activeSlideMeta() || {};
-      return sendEvent('link_click', { ...meta, link_url: slideCta.getAttribute('href') || meta.link_url || '' });
+    function showModalMsg(text, ok = true) {
+      const el = document.getElementById('settingsMsg');
+      el.textContent = text;
+      el.className = `modal-msg ${ok ? 'ok' : 'err'}`;
     }
 
-    const miniLink = e.target.closest('.source-link-mini');
-    if (miniLink) {
-      const card = miniLink.closest('.topic-card');
-      const title = card?.querySelector('.card-title')?.textContent?.trim() || '';
-      const theme = cleanTheme(card?.querySelector('.theme-badge')?.textContent);
-      return sendEvent('link_click', {
-        article_id: `${currentDayId()}:${title.slice(0, 32)}`,
-        article_title: title,
-        theme,
-        link_url: miniLink.getAttribute('href') || ''
+    function openSettingsModal() {
+      document.getElementById('settingsMsg').className = 'modal-msg';
+      document.getElementById('inputGasUrl').value = state.config.gasEndpointUrl || '';
+      document.getElementById('inputSupaUrl').value = state.config.supabaseUrl || '';
+      document.getElementById('inputSupaKey').value = state.config.supabaseAnonKey || '';
+      document.getElementById('inputSupaTable').value = state.config.supabaseTable || 'kabal_events';
+      document.getElementById('inputSupaMaxRows').value = state.config.supabaseMaxRows || 20000;
+      const p = state.config.provider === 'uploaded' ? 'demo' : (state.config.provider || 'demo');
+      updateModalProviderUI(p);
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('sourcePillBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('bannerSetupBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('open'));
+    document.getElementById('closeDetailBtn').addEventListener('click', () => document.getElementById('articleDetailModal').classList.remove('open'));
+
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) bd.classList.remove('open');
       });
-    }
-
-    const topicCard = e.target.closest('.topic-card');
-    if (topicCard) {
-      const title = topicCard.querySelector('.card-title')?.textContent?.trim() || '';
-      const theme = cleanTheme(topicCard.querySelector('.theme-badge')?.textContent);
-      const link = topicCard.querySelector('.source-link-mini')?.getAttribute('href') || '';
-      return sendEvent('article_click', {
-        article_id: `${currentDayId()}:${title.slice(0, 32)}`,
-        article_title: title,
-        theme,
-        link_url: link
-      });
-    }
-
-    if (e.target.closest('.filmstrip-item, #sidePrevBtn, #sideNextBtn, #footerPrevBtn, #footerNextBtn')) {
-      setTimeout(() => trackCurrentSlide('article_click'), 40);
-    }
-  });
-
-  // 3) 슬라이드·카드 노출(Impression) 감지
-  const contentArea = document.getElementById('contentArea');
-  if (contentArea) {
-    const io = typeof IntersectionObserver !== 'undefined'
-      ? new IntersectionObserver((entries) => {
-          entries.forEach(en => {
-            if (!en.isIntersecting) return;
-            const title = en.target.querySelector('.card-title')?.textContent?.trim() || '';
-            if (!title) return;
-            const id = `${currentDayId()}:${title.slice(0, 32)}`;
-            if (seenImpressions.has(id)) return;
-            seenImpressions.add(id);
-            sendEvent('impression', {
-              article_id: id,
-              article_title: title,
-              theme: cleanTheme(en.target.querySelector('.theme-badge')?.textContent),
-              link_url: en.target.querySelector('.source-link-mini')?.getAttribute('href') || ''
-            });
-          });
-        }, { threshold: 0.4 })
-      : null;
-
-    const mo = new MutationObserver(() => {
-      trackCurrentSlide('impression');
-      if (io) contentArea.querySelectorAll('.topic-card').forEach(c => io.observe(c));
     });
-    mo.observe(contentArea, { childList: true, subtree: false });
-  }
-})();
-</script>
+
+    document.querySelectorAll('.modal-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const t = tab.dataset.mtab;
+        document.querySelectorAll('.modal-tab').forEach(x => x.classList.toggle('active', x === tab));
+        document.querySelectorAll('.modal-pane').forEach(p => p.classList.toggle('active', p.dataset.mpane === t));
+        if (t === 'guide') syncTrackerSnippet();
+      });
+    });
+
+    document.querySelectorAll('.provider-option').forEach(opt => {
+      opt.addEventListener('click', () => updateModalProviderUI(opt.dataset.provider));
+    });
+
+    document.getElementById('clearLocalEventsBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(LOCAL_EVENTS_KEY); } catch (e) {}
+      document.getElementById('localEventCountInfo').textContent = '현재 브라우저(localStorage)에 저장된 이벤트: 0건';
+      showModalMsg('로컬 테스트 기록을 초기화했습니다.', true);
+    });
+
+    document.getElementById('testConnBtn').addEventListener('click', async () => {
+      try {
+        if (state.modalProvider === 'gas') {
+          const url = document.getElementById('inputGasUrl').value.trim();
+          if (!url) return showModalMsg('Google Apps Script Web App URL을 입력하세요.', false);
+          const list = await fetchGasEvents(url);
+          showModalMsg(`연결 성공! 총 ${fmtNum(list.length)}건의 로그를 응답받았습니다.`, true);
+        } else if (state.modalProvider === 'supabase') {
+          const url = document.getElementById('inputSupaUrl').value.trim();
+          const key = document.getElementById('inputSupaKey').value.trim();
+          const table = document.getElementById('inputSupaTable').value.trim() || 'kabal_events';
+          if (!url || !key) return showModalMsg('Supabase Project URL과 Anon Key를 모두 입력하세요.', false);
+          const list = await fetchSupabaseEvents({ supabaseUrl: url, supabaseAnonKey: key, supabaseTable: table, supabaseMaxRows: 1000 });
+          showModalMsg(`연결 성공! 최근 ${fmtNum(list.length)}건을 확인했습니다.`, true);
+        } else if (state.modalProvider === 'local') {
+          showModalMsg(`로컬 저장소에 ${fmtNum(readLocalEvents().length)}건의 기록이 있습니다.`, true);
+        } else {
+          showModalMsg('데모 시뮬레이션 모드는 별도 연결이 필요하지 않습니다.', true);
+        }
+      } catch (err) {
+        showModalMsg(`연결 실패: ${err.message}`, false);
+      }
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      state.config = {
+        ...state.config,
+        provider: state.modalProvider,
+        gasEndpointUrl: document.getElementById('inputGasUrl').value.trim(),
+        supabaseUrl: document.getElementById('inputSupaUrl').value.trim(),
+        supabaseAnonKey: document.getElementById('inputSupaKey').value.trim(),
+        supabaseTable: document.getElementById('inputSupaTable').value.trim() || 'kabal_events',
+        supabaseMaxRows: Number(document.getElementById('inputSupaMaxRows').value) || 20000
+      };
+      safeSetLS(CONFIG_STORAGE_KEY, JSON.stringify(state.config));
+      document.getElementById('settingsModal').classList.remove('open');
+      loadData(true);
+    });
+
+    // File upload handlers
+    const dropArea = document.getElementById('uploadDropArea');
+    const fileInput = document.getElementById('fileUploadInput');
+    dropArea.addEventListener('click', () => fileInput.click());
+    dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('dragover'); });
+    dropArea.addEventListener('dragleave', () => dropArea.classList.remove('dragover'));
+    dropArea.addEventListener('drop', e => {
+      e.preventDefault();
+      dropArea.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) handleUploadedFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', e => {
+      if (e.target.files[0]) handleUploadedFile(e.target.files[0]);
+    });
+
+    function handleUploadedFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '');
+          const rows = file.name.toLowerCase().endsWith('.csv') ? parseCsv(text) : JSON.parse(text);
+          if (!Array.isArray(rows) || rows.length === 0) {
+            return showModalMsg('유효한 이벤트 배열이 비어 있습니다.', false);
+          }
+          const normalized = rows.map(normalizeEvent).filter(Boolean).sort((a, b) => a.tsMs - b.tsMs);
+          if (normalized.length === 0) {
+            return showModalMsg('인식 가능한 이벤트 행(ts, event_type)이 없습니다.', false);
+          }
+          state.rawEvents = normalized;
+          state.uploadedFileName = file.name;
+          state.config.provider = 'uploaded';
+          document.getElementById('settingsModal').classList.remove('open');
+          loadData(false);
+        } catch (err) {
+          showModalMsg(`파일 파싱 오류: ${err.message}`, false);
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    // Copy buttons
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = document.getElementById(btn.dataset.copyTarget).textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = '복사됨 ✓';
+          setTimeout(() => btn.textContent = orig, 1500);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = '복사됨 ✓';
+          setTimeout(() => btn.textContent = '복사', 1500);
+        }
+      });
+    });
+
+    // ---------- UI Event Bindings ----------
+    document.querySelectorAll('#granularityTabs .folder-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#granularityTabs .folder-tab').forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        state.granularity = tab.dataset.granularity;
+        state.periodPreset = state.granularity === 'hourly' ? 'last24h' : state.granularity === 'daily' ? '30d' : '12m';
+        rebuildPeriodSelect();
+        renderDashboard();
+      });
+    });
+
+    document.getElementById('periodSelect').addEventListener('change', e => {
+      state.periodPreset = e.target.value;
+      document.getElementById('singleDateWrap').classList.toggle('visible', state.granularity === 'hourly' && state.periodPreset === 'customDate');
+      document.getElementById('rangeDateWrap').classList.toggle('visible', state.granularity === 'daily' && state.periodPreset === 'customRange');
+      renderDashboard();
+    });
+
+    document.getElementById('customDateInput').addEventListener('change', e => {
+      state.customDate = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('startDateInput').addEventListener('change', e => {
+      state.startDate = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('endDateInput').addEventListener('change', e => {
+      state.endDate = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('articleSearchInput').addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
+    document.getElementById('closeBannerBtn').addEventListener('click', () => document.getElementById('statusBanner').classList.add('hidden'));
+
+    // Hero series toggles
+    document.querySelectorAll('.chip-toggle[data-series]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const s = btn.dataset.series;
+        const activeCount = Object.values(state.heroSeries).filter(Boolean).length;
+        if (state.heroSeries[s] && activeCount <= 1) return; // keep at least 1 series visible
+        state.heroSeries[s] = !state.heroSeries[s];
+        btn.classList.toggle('active', state.heroSeries[s]);
+        if (state.lastComputed) renderHeroTrafficChart(state.lastComputed);
+      });
+    });
+
+    document.querySelectorAll('#heroTypeSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#heroTypeSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.heroType = btn.dataset.type;
+        if (state.lastComputed) renderHeroTrafficChart(state.lastComputed);
+      });
+    });
+
+    document.getElementById('themeMetricSelect').addEventListener('change', e => {
+      state.themeMetric = e.target.value;
+      if (state.lastComputed) {
+        renderThemeTrendChart(state.lastComputed);
+        renderThemeDoughnut(state.lastComputed);
+      }
+    });
+
+    document.querySelectorAll('#themeTypeSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#themeTypeSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.themeChartType = btn.dataset.type;
+        if (state.lastComputed) renderThemeTrendChart(state.lastComputed);
+      });
+    });
+
+    document.querySelectorAll('#topChartModeSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#topChartModeSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.topChartMode = btn.dataset.mode;
+        if (state.lastComputed) renderTopArticlesChart(state.lastComputed);
+      });
+    });
+
+    // Sortable table headers
+    document.querySelectorAll('thead th.sortable').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (state.sortKey === key) state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+        else { state.sortKey = key; state.sortDir = 'desc'; }
+        if (state.lastComputed) renderArticlesTable(state.lastComputed);
+      });
+    });
+
+    // Export dropdown
+    const exportMenuBtn = document.getElementById('exportMenuBtn');
+    const exportMenu = document.getElementById('exportMenu');
+    exportMenuBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      exportMenu.classList.toggle('open');
+    });
+    document.addEventListener('click', () => exportMenu.classList.remove('open'));
+    window.addEventListener('scroll', hideTooltip, { passive: true });
+
+    // Theme toggle (shared key with index_10.html)
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggleBtn.textContent = theme === 'dark' ? '☀️ 라이트모드' : '🌙 다크모드';
+      safeSetLS('kkabal-theme', theme);
+      if (state.lastComputed) renderDashboard();
+    }
+    const savedTheme = safeGetLS('kkabal-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
+    themeToggleBtn.addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // Boot
+    loadData(false);
+  </script>
 </body>
 </html>
