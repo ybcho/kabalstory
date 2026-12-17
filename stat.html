@@ -1,3 +1,4426 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>까발뉴스 통계 대시보드 | 유입·노출·링크·테마 클릭 분석</title>
+  <meta name="description" content="까발뉴스(ybcho.github.io/kabalstory)의 유입량, 기사 노출 및 클릭 수, 원문 링크 클릭 수, 테마별 클릭 수를 시간별·일별·월별로 분석하는 통계 대시보드" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-elevated: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --tab-inactive: #e2e8f0;
+      --tab-inactive-hover: #edf2f7;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --new-bg: #fef3c7;
+      --new-text: #b45309;
+      --new-border: #fde68a;
+      --metric-bg: #f0fdf4;
+      --metric-text: #15803d;
+      --metric-border: #bbf7d0;
+      --danger-bg: #fef2f2;
+      --danger-text: #dc2626;
+      --danger-border: #fecaca;
+      --violet-bg: #f5f3ff;
+      --violet-text: #6d28d9;
+      --violet-border: #ddd6fe;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 20px 44px -10px rgba(15, 23, 42, 0.16), 0 4px 14px rgba(15, 23, 42, 0.08);
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-pill: 9999px;
+      --chart-grid: rgba(148, 163, 184, 0.22);
+      --chart-tick: #64748b;
+    }
+
+    [data-theme="dark"] {
+      --bg: #070b14;
+      --surface: #111827;
+      --surface-elevated: #162033;
+      --surface-subtle: #1e293b;
+      --tab-inactive: #0d1424;
+      --tab-inactive-hover: #162033;
+      --border: #283548;
+      --border-soft: #1f2937;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-border: rgba(59, 130, 246, 0.38);
+      --new-bg: rgba(245, 158, 11, 0.18);
+      --new-text: #fbbf24;
+      --new-border: rgba(245, 158, 11, 0.38);
+      --metric-bg: rgba(34, 197, 94, 0.14);
+      --metric-text: #4ade80;
+      --metric-border: rgba(34, 197, 94, 0.32);
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-text: #f87171;
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --violet-bg: rgba(139, 92, 246, 0.18);
+      --violet-text: #c4b5fd;
+      --violet-border: rgba(139, 92, 246, 0.38);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 22px 48px -10px rgba(0, 0, 0, 0.65), 0 4px 16px rgba(0, 0, 0, 0.4);
+      --chart-grid: rgba(148, 163, 184, 0.14);
+      --chart-tick: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.03em;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .source-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--new-border);
+      background: var(--new-bg);
+      color: var(--new-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .source-pill-btn.live {
+      border-color: var(--metric-border);
+      background: var(--metric-bg);
+      color: var(--metric-text);
+    }
+
+    .source-pill-btn.local {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .source-pill-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .source-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.12);
+    }
+
+    .icon-btn {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      color: var(--text-secondary);
+      border-radius: var(--radius-md);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .icon-btn.primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    /* Export dropdown */
+    .dropdown-wrap {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 190px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      display: none;
+      z-index: 60;
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dropdown-item:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
+    }
+
+    /* Status Banner */
+    .status-banner {
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-banner.demo {
+      background: var(--new-bg);
+      border-color: var(--new-border);
+      color: var(--text-primary);
+    }
+
+    .status-banner.hidden {
+      display: none;
+    }
+
+    .status-banner code {
+      background: var(--surface);
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .banner-cta {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .banner-cta:hover {
+      background: var(--accent-hover);
+    }
+
+    .banner-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+    }
+
+    /* Folder Tabs (Granularity: 시간별 / 일별 / 월별) */
+    .folder-tabs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 4px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .folder-tabs-caption {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .folder-updated-info {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .folder-tabs-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 4px 4px 0 4px;
+      scrollbar-width: none;
+      position: relative;
+      z-index: 5;
+    }
+
+    .folder-tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .folder-tab {
+      flex-shrink: 0;
+      position: relative;
+      padding: 10px 22px 11px;
+      border-radius: 12px 12px 0 0;
+      border: 1px solid var(--border);
+      background: var(--tab-inactive);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      margin-bottom: -1px;
+      user-select: none;
+    }
+
+    .folder-tab::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: 12px 12px 0 0;
+      background: transparent;
+    }
+
+    .folder-tab:hover:not(.active) {
+      background: var(--tab-inactive-hover);
+      color: var(--text-primary);
+    }
+
+    .folder-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 800;
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+      padding-top: 12px;
+      z-index: 6;
+      box-shadow: 0 -3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .folder-tab.active::before {
+      background: var(--accent);
+    }
+
+    .folder-tab .count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(100, 116, 139, 0.14);
+      color: var(--text-muted);
+    }
+
+    .folder-tab.active .count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Main Folder Sheet */
+    .folder-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0 var(--radius-xl) var(--radius-xl) var(--radius-xl);
+      padding: 22px 24px 28px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      z-index: 4;
+    }
+
+    .sheet-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .sheet-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .sheet-title {
+      font-size: clamp(18px, 2.2vw, 22px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .date-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sheet-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .sheet-quick-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 7px 12px;
+      text-align: center;
+      min-width: 82px;
+    }
+
+    .quick-chip-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .quick-chip-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Controls Bar */
+    .controls-wrap {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .select-input,
+    .date-input {
+      padding: 7px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-input:focus,
+    .date-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .custom-range-box {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .custom-range-box.visible {
+      display: inline-flex;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+      max-width: 300px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 7px 12px 7px 32px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Theme Filter Pills */
+    .theme-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .theme-pill {
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .theme-pill:hover {
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    .theme-pill.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: var(--surface);
+    }
+
+    .theme-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .theme-pill .pill-count {
+      font-size: 10.5px;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--kpi-accent, var(--accent));
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .kpi-icon {
+      font-size: 15px;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-value {
+      font-size: clamp(20px, 2.2vw, 26px);
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .kpi-value.text-mode {
+      font-size: clamp(16px, 1.5vw, 19px);
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    .kpi-delta {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-delta.up {
+      background: var(--metric-bg);
+      color: var(--metric-text);
+    }
+
+    .kpi-delta.down {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .kpi-delta.flat {
+      background: rgba(100, 116, 139, 0.14);
+      color: var(--text-muted);
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Charts Layout */
+    .chart-section {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .chart-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .chart-row-2.asym {
+      grid-template-columns: 1.35fr 1fr;
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title-wrap {
+      min-width: 0;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .panel-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .panel-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-toggle {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+
+    .chip-toggle.active {
+      border-color: var(--chip-color, var(--accent));
+      background: var(--surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chip-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--chip-color, var(--accent));
+      opacity: 0.4;
+    }
+
+    .chip-toggle.active .chip-swatch {
+      opacity: 1;
+    }
+
+    .mini-seg {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mini-seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-seg button.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 300px;
+    }
+
+    .chart-box.tall {
+      height: 325px;
+    }
+
+    .chart-box.short {
+      height: 255px;
+    }
+
+    .chart-box.doughnut {
+      height: 245px;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    .doughnut-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+    }
+
+    .doughnut-center-wrap {
+      position: relative;
+    }
+
+    .doughnut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .doughnut-center-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .doughnut-center-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .custom-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 255px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid transparent;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .legend-item:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .legend-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .legend-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-num {
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .legend-pct {
+      font-size: 11px;
+      color: var(--text-muted);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* Device Bar */
+    .device-box {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .device-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .device-stack {
+      height: 12px;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      display: flex;
+      background: var(--surface-subtle);
+    }
+
+    .device-seg {
+      height: 100%;
+      transition: width 0.3s ease;
+      cursor: pointer;
+    }
+
+    .device-labels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .device-lbl-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Leaderboard Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 760px;
+    }
+
+    thead th {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    thead th.sortable {
+      cursor: pointer;
+    }
+
+    thead th.sortable:hover {
+      color: var(--accent);
+    }
+
+    thead th.num,
+    tbody td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-soft);
+      transition: background-color 0.12s ease;
+      cursor: pointer;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--accent-soft);
+    }
+
+    tbody td {
+      padding: 11px 12px;
+      vertical-align: middle;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .rank-badge.top {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .article-cell-title {
+      font-weight: 700;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.4;
+      max-width: 420px;
+    }
+
+    .article-cell-meta {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .article-ext-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .article-ext-link:hover {
+      text-decoration: underline;
+    }
+
+    .theme-badge-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+
+    .ctr-bar-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      justify-content: flex-end;
+    }
+
+    .ctr-track {
+      width: 54px;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .ctr-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #2563eb);
+      border-radius: var(--radius-pill);
+    }
+
+    .empty-state {
+      padding: 40px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .chart-fallback {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Custom Rich Floating Hover Tooltip */
+    #floatingTooltip {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 4px, 0);
+      transition: opacity 0.11s ease, transform 0.11s ease;
+      max-width: 310px;
+      min-width: 210px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-lg);
+      color: var(--text-primary);
+      font-size: 12px;
+      line-height: 1.45;
+      backdrop-filter: blur(8px);
+    }
+
+    #floatingTooltip.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .tt-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      padding-bottom: 7px;
+      margin-bottom: 7px;
+      border-bottom: 1px solid var(--border-soft);
+      word-break: keep-all;
+    }
+
+    .tt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tt-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .tt-val {
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .tt-extra {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tt-extra strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-card.wide {
+      max-width: 820px;
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-header h3 {
+      font-size: 16.5px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 22px 0;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+    }
+
+    .modal-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .modal-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-pane {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-pane.active {
+      display: flex;
+    }
+
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .provider-option {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.14s ease;
+    }
+
+    .provider-option.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .provider-option strong {
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .provider-option span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .field-group input,
+    .field-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .field-group input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .upload-drop {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      background: var(--surface-subtle);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .upload-drop:hover,
+    .upload-drop.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .code-block-wrap {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .code-block-head {
+      padding: 8px 12px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .copy-btn {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    pre.code-pre {
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 230px;
+    }
+
+    .modal-msg {
+      font-size: 12.5px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .modal-msg.ok {
+      display: block;
+      background: var(--metric-bg);
+      color: var(--metric-text);
+      border: 1px solid var(--metric-border);
+    }
+
+    .modal-msg.err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .detail-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-stat-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .detail-stat-box strong {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-stat-box span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .info-callout {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .chart-row-2.asym {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .chart-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .doughnut-layout {
+        grid-template-columns: 1fr;
+      }
+      .custom-legend {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .header-inner {
+        padding: 11px 14px;
+      }
+      .brand-text p {
+        display: none;
+      }
+      .container {
+        padding: 12px 12px 48px;
+      }
+      .folder-sheet {
+        padding: 16px 13px 20px;
+        border-radius: 0 14px 16px 16px;
+      }
+      .folder-tab {
+        padding: 8px 14px 9px;
+        font-size: 12.5px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-card:last-child {
+        grid-column: span 2;
+      }
+      .provider-grid {
+        grid-template-columns: 1fr;
+      }
+      .detail-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .panel-card {
+        padding: 14px 13px;
+      }
+      .chart-box,
+      .chart-box.tall {
+        height: 255px;
+      }
+      .theme-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 3px;
+      }
+      .theme-filters::-webkit-scrollbar {
+        display: none;
+      }
+      .theme-pill {
+        flex-shrink: 0;
+      }
+      .search-box {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <div class="brand-logo">까</div>
+        <div class="brand-text">
+          <h1>까발뉴스 <span class="brand-badge">STATS</span></h1>
+          <p>ybcho.github.io/kabalstory 유입 · 기사 노출 · 링크 · 테마 클릭 분석 대시보드</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button class="source-pill-btn" id="sourcePillBtn" type="button" title="데이터 연동 설정 열기">
+          <span class="source-dot"></span>
+          <span id="sourcePillText">데모 데이터</span>
+        </button>
+        <a class="icon-btn" href="./" title="까발뉴스 메인 아카이브로 이동">← 아카이브</a>
+        <button class="icon-btn" id="openSettingsBtn" type="button">⚙️ 연동 설정</button>
+        <div class="dropdown-wrap">
+          <button class="icon-btn" id="exportMenuBtn" type="button">📥 내보내기 ▾</button>
+          <div class="dropdown-menu" id="exportMenu">
+            <button class="dropdown-item" id="exportAggCsvBtn" type="button">📊 기간별 집계 CSV</button>
+            <button class="dropdown-item" id="exportArticlesCsvBtn" type="button">📰 기사별 순위 CSV</button>
+            <button class="dropdown-item" id="exportRawJsonBtn" type="button">🗂️ 필터된 원본 JSON</button>
+          </div>
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="다크 모드 전환">🌙 다크모드</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-banner demo" id="statusBanner">
+      <div id="statusText"></div>
+      <div class="banner-actions">
+        <button class="banner-cta" id="bannerSetupBtn" type="button">실데이터 연동하기 →</button>
+        <button class="banner-close" id="closeBannerBtn" type="button" aria-label="닫기">✕</button>
+      </div>
+    </div>
+
+    <!-- Folder-tab granularity navigation -->
+    <div class="folder-tabs-header">
+      <span class="folder-tabs-caption">📊 집계 단위 선택 (시간별 · 일별 · 월별 / KST 한국시간 기준)</span>
+      <span class="folder-updated-info" id="lastUpdatedInfo">집계 준비 중...</span>
+    </div>
+
+    <div class="folder-tabs-bar" id="granularityTabs" role="tablist">
+      <button class="folder-tab active" role="tab" aria-selected="true" data-granularity="hourly">
+        <span>🕒</span><span>시간별</span><span class="count" id="tabCountHourly">24</span>
+      </button>
+      <button class="folder-tab" role="tab" aria-selected="false" data-granularity="daily">
+        <span>📅</span><span>일별</span><span class="count" id="tabCountDaily">30</span>
+      </button>
+      <button class="folder-tab" role="tab" aria-selected="false" data-granularity="monthly">
+        <span>🗓️</span><span>월별</span><span class="count" id="tabCountMonthly">12</span>
+      </button>
+    </div>
+
+    <section class="folder-sheet">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-meta-row">
+            <h2 class="sheet-title" id="sheetTitle">시간별 클릭 통계</h2>
+            <span class="date-pill" id="sheetRangePill">-</span>
+          </div>
+          <p class="sheet-desc" id="sheetDesc">모든 그래프에 마우스를 올리면 유입 경로, 노출 대비 클릭률(CTR), 인기 기사, 테마별 비중 등 상세 팝업이 표시됩니다.</p>
+        </div>
+        <div class="sheet-quick-badges">
+          <div class="quick-chip">
+            <div class="quick-chip-num" id="chipEventCount">0</div>
+            <div class="quick-chip-label">필터 이벤트</div>
+          </div>
+          <div class="quick-chip">
+            <div class="quick-chip-num" id="chipArticleCount">0</div>
+            <div class="quick-chip-label">추적 기사 수</div>
+          </div>
+          <div class="quick-chip">
+            <div class="quick-chip-num" id="chipAvgCtr">0%</div>
+            <div class="quick-chip-label">평균 CTR</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-wrap">
+        <div class="controls-row">
+          <div class="controls-left">
+            <select class="select-input" id="periodSelect" aria-label="조회 기간 선택"></select>
+
+            <span class="custom-range-box" id="singleDateWrap">
+              <input class="date-input" type="date" id="customDateInput" aria-label="조회 날짜" />
+            </span>
+
+            <span class="custom-range-box" id="rangeDateWrap">
+              <input class="date-input" type="date" id="startDateInput" aria-label="시작일" />
+              <span>~</span>
+              <input class="date-input" type="date" id="endDateInput" aria-label="종료일" />
+            </span>
+
+            <button class="icon-btn" id="refreshBtn" type="button">↻ 새로고침</button>
+          </div>
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="articleSearchInput" placeholder="기사 제목, 테마, 원문 도메인 검색..." />
+          </div>
+        </div>
+
+        <div class="theme-filters" id="themeFilters"></div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--kpi-accent: #2563eb;">
+          <div class="kpi-top">
+            <span class="kpi-label">사이트 유입량 (PV)</span>
+            <span class="kpi-icon">🌐</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpiPv">0</span>
+            <span class="kpi-delta flat" id="kpiPvDelta">-</span>
+          </div>
+          <div class="kpi-sub" id="kpiPvSub">순 방문자(UV) 0명</div>
+        </div>
+
+        <div class="kpi-card" style="--kpi-accent: #64748b;">
+          <div class="kpi-top">
+            <span class="kpi-label">기사 노출 수</span>
+            <span class="kpi-icon">👁️</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpiImp">0</span>
+            <span class="kpi-delta flat" id="kpiImpDelta">-</span>
+          </div>
+          <div class="kpi-sub" id="kpiImpSub">슬라이드·카드 화면 노출</div>
+        </div>
+
+        <div class="kpi-card" style="--kpi-accent: #10b981;">
+          <div class="kpi-top">
+            <span class="kpi-label">기사 클릭 수</span>
+            <span class="kpi-icon">🖱️</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpiClicks">0</span>
+            <span class="kpi-delta flat" id="kpiClicksDelta">-</span>
+          </div>
+          <div class="kpi-sub" id="kpiClicksSub">평균 클릭률(CTR) 0.0%</div>
+        </div>
+
+        <div class="kpi-card" style="--kpi-accent: #f59e0b;">
+          <div class="kpi-top">
+            <span class="kpi-label">원문 링크 클릭 수</span>
+            <span class="kpi-icon">🔗</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpiLinks">0</span>
+            <span class="kpi-delta flat" id="kpiLinksDelta">-</span>
+          </div>
+          <div class="kpi-sub" id="kpiLinksSub">노출 대비 전환율 0.0%</div>
+        </div>
+
+        <div class="kpi-card" style="--kpi-accent: #8b5cf6;">
+          <div class="kpi-top">
+            <span class="kpi-label">최다 클릭 테마</span>
+            <span class="kpi-icon">🏷️</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value text-mode" id="kpiTopTheme">-</span>
+          </div>
+          <div class="kpi-sub" id="kpiTopThemeSub">0회 · 비중 0.0%</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="chart-section">
+        <!-- Row 1: Traffic & Combined Hero Chart -->
+        <article class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3 class="panel-title">📈 사이트 유입량 및 종합 추이 <span class="panel-tag" id="heroPeriodTag">시간별</span></h3>
+              <p class="panel-sub">마우스를 올리면 해당 시점의 유입 경로 TOP 3, 기기 비율, 1위 기사가 함께 팝업됩니다.</p>
+            </div>
+            <div class="panel-controls">
+              <button class="chip-toggle active" data-series="pv" style="--chip-color: #2563eb;" type="button"><span class="chip-swatch"></span>유입량(PV)</button>
+              <button class="chip-toggle active" data-series="uv" style="--chip-color: #0ea5e9;" type="button"><span class="chip-swatch"></span>순 방문자</button>
+              <button class="chip-toggle active" data-series="imp" style="--chip-color: #64748b;" type="button"><span class="chip-swatch"></span>기사 노출</button>
+              <button class="chip-toggle" data-series="click" style="--chip-color: #10b981;" type="button"><span class="chip-swatch"></span>기사 클릭</button>
+              <button class="chip-toggle active" data-series="link" style="--chip-color: #f59e0b;" type="button"><span class="chip-swatch"></span>링크 클릭</button>
+              <div class="mini-seg" id="heroTypeSeg">
+                <button class="active" data-type="line" type="button">꺾은선</button>
+                <button data-type="bar" type="button">막대</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-box tall" id="trafficChartWrap">
+            <canvas id="trafficChart"></canvas>
+          </div>
+        </article>
+
+        <!-- Row 2: Article Impressions/Clicks & Outbound Link Clicks -->
+        <div class="chart-row-2">
+          <article class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">👁️ 기사 노출 수 vs 클릭 수 &amp; CTR</h3>
+                <p class="panel-sub">많이 노출된 기사와 실제 클릭 수, 클릭률(%) 추이를 비교합니다.</p>
+              </div>
+            </div>
+            <div class="chart-box" id="articleTrendChartWrap">
+              <canvas id="articleTrendChart"></canvas>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">🔗 원문 링크 클릭 수 &amp; 전환율</h3>
+                <p class="panel-sub">‘원문 및 커뮤니티 토론 바로가기’ 등 아웃바운드 링크 클릭 추이입니다.</p>
+              </div>
+            </div>
+            <div class="chart-box" id="linkTrendChartWrap">
+              <canvas id="linkTrendChart"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <!-- Row 3: Theme Clicks Time Series & Theme Share -->
+        <div class="chart-row-2 asym">
+          <article class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">🏷️ 테마별 클릭 수 추이</h3>
+                <p class="panel-sub">시간·일·월별 관심 테마 변화를 누적 막대 또는 꺾은선으로 확인합니다.</p>
+              </div>
+              <div class="panel-controls">
+                <select class="select-input" id="themeMetricSelect" aria-label="테마 클릭 지표 선택">
+                  <option value="total">합계 클릭 (필터+기사+링크)</option>
+                  <option value="article_click">기사 클릭만</option>
+                  <option value="theme_click">테마 필터 클릭만</option>
+                  <option value="link_click">원문 링크 클릭만</option>
+                </select>
+                <div class="mini-seg" id="themeTypeSeg">
+                  <button class="active" data-type="bar" type="button">누적 막대</button>
+                  <button data-type="line" type="button">꺾은선</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-box" id="themeTrendChartWrap">
+              <canvas id="themeTrendChart"></canvas>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">🎯 테마별 클릭 비중</h3>
+                <p class="panel-sub">항목을 클릭하면 해당 테마로 대시보드 전체가 필터링됩니다.</p>
+              </div>
+            </div>
+            <div class="doughnut-layout">
+              <div class="doughnut-center-wrap">
+                <div class="chart-box doughnut" id="themeDoughnutChartWrap">
+                  <canvas id="themeDoughnutChart"></canvas>
+                </div>
+                <div class="doughnut-center">
+                  <span class="doughnut-center-val" id="doughnutCenterVal">0</span>
+                  <span class="doughnut-center-lbl" id="doughnutCenterLbl">총 클릭</span>
+                </div>
+              </div>
+              <div class="custom-legend" id="themeLegendList"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Row 4: Referrer & Top Articles Bar Chart -->
+        <div class="chart-row-2">
+          <article class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">🚀 유입 경로(Referrer) 및 기기 분포</h3>
+                <p class="panel-sub">SNS(X, Threads, Instagram, Facebook), 검색, 직접 유입 채널별 성과입니다.</p>
+              </div>
+            </div>
+            <div class="chart-box short" id="referrerChartWrap">
+              <canvas id="referrerChart"></canvas>
+            </div>
+            <div class="device-box">
+              <div class="device-title">
+                <span>📱 접속 기기 비율</span>
+                <span id="deviceTotalLabel">-</span>
+              </div>
+              <div class="device-stack" id="deviceStack"></div>
+              <div class="device-labels" id="deviceLabels"></div>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">🏆 많이 클릭한 기사 TOP 10</h3>
+                <p class="panel-sub">기사별 노출 수와 실제 클릭(또는 원문 링크 클릭) 수를 한눈에 비교합니다.</p>
+              </div>
+              <div class="panel-controls">
+                <div class="mini-seg" id="topChartModeSeg">
+                  <button class="active" data-mode="click" type="button">노출 vs 클릭</button>
+                  <button data-mode="link" type="button">노출 vs 링크</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-box" id="topArticlesChartWrap">
+              <canvas id="topArticlesChart"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <!-- Row 5: Detailed Articles Table -->
+        <article class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h3 class="panel-title">📰 기사별 노출 · 클릭 · 링크 클릭 상세 순위</h3>
+              <p class="panel-sub">열 제목을 눌러 정렬하거나, 행을 클릭하면 해당 기사의 기간별 추이 팝업이 열립니다.</p>
+            </div>
+            <div class="panel-controls">
+              <span class="date-pill" id="tableCountPill">0건</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 52px;">순위</th>
+                  <th>기사 제목 / 발행일 / 원문</th>
+                  <th style="width: 120px;">테마</th>
+                  <th class="num sortable" data-sort="impressions">노출 수 <span class="sort-ind"></span></th>
+                  <th class="num sortable" data-sort="articleClicks">기사 클릭 <span class="sort-ind"></span></th>
+                  <th class="num sortable" data-sort="linkClicks">링크 클릭 <span class="sort-ind"></span></th>
+                  <th class="num sortable" data-sort="ctr">CTR <span class="sort-ind"></span></th>
+                  <th class="num sortable" data-sort="linkRate">링크 전환율 <span class="sort-ind"></span></th>
+                </tr>
+              </thead>
+              <tbody id="articlesTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      까발뉴스 (KKABAL NEWS) 통계 대시보드 · 대상 사이트: <a href="https://ybcho.github.io/kabalstory/" target="_blank" rel="noopener noreferrer">ybcho.github.io/kabalstory</a> · GitHub Pages 정적 환경에서는 <strong>⚙️ 연동 설정</strong>에서 Supabase 또는 Google Apps Script를 연결해야 모든 방문자 실데이터가 누적됩니다.
+    </footer>
+  </main>
+
+  <!-- Custom Rich Hover Tooltip -->
+  <div id="floatingTooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Settings & Setup Guide Modal -->
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3>⚙️ 데이터 연동 설정 및 추적 코드 설치 가이드</h3>
+        <button class="modal-close" id="closeSettingsBtn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-mtab="source" type="button">1. 데이터 소스 연결</button>
+        <button class="modal-tab" data-mtab="guide" type="button">2. 추적 코드 · 무료 DB 설치</button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab 1: Data Source -->
+        <div class="modal-pane active" data-mpane="source">
+          <div class="info-callout">
+            GitHub Pages는 정적 호스팅이므로 모든 방문자 클릭을 수집하려면 무료 서버리스 저장소(<strong>Google Apps Script + Google Sheets</strong> 또는 <strong>Supabase</strong>)가 필요합니다. 이 화면의 설정은 현재 브라우저(<code>localStorage</code>)에 저장되며, 모든 기기에서 자동 연동하려면 <code>stat.html</code> 상단의 <code>DEFAULT_STATS_CONFIG</code>에 동일 값을 입력하세요.
+          </div>
+
+          <div class="provider-grid" id="providerGrid">
+            <div class="provider-option active" data-provider="demo">
+              <strong>🧪 시뮬레이션 (데모)</strong>
+              <span>샘플 데이터로 모든 그래프·팝업을 즉시 미리보기</span>
+            </div>
+            <div class="provider-option" data-provider="gas">
+              <strong>📗 Google Apps Script + Sheets</strong>
+              <span>완전 무료·간편 · 구글 시트 Web App JSON API 연동</span>
+            </div>
+            <div class="provider-option" data-provider="supabase">
+              <strong>⚡ Supabase (실시간 DB)</strong>
+              <span>대용량 고속 조회 · PostgreSQL REST API 연동</span>
+            </div>
+            <div class="provider-option" data-provider="local">
+              <strong>💻 내 브라우저 로컬 기록</strong>
+              <span>추적 코드가 삽입된 index.html의 테스트 기록 직접 조회</span>
+            </div>
+          </div>
+
+          <div id="cfgGasBox" style="display:none; flex-direction:column; gap:10px;">
+            <div class="field-group">
+              <label for="inputGasUrl">Google Apps Script Web App URL</label>
+              <input id="inputGasUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+              <span class="field-hint">배포 시 액세스 권한을 <strong>모든 사용자(Anyone)</strong>로 설정해야 합니다.</span>
+            </div>
+          </div>
+
+          <div id="cfgSupabaseBox" style="display:none; flex-direction:column; gap:10px;">
+            <div class="field-group">
+              <label for="inputSupaUrl">Supabase Project URL</label>
+              <input id="inputSupaUrl" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+            </div>
+            <div class="field-group">
+              <label for="inputSupaKey">Supabase Anon Public Key</label>
+              <input id="inputSupaKey" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
+              <span class="field-hint">반드시 공개 가능한 <strong>anon key</strong>만 사용하세요 (service_role 키 금지).</span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="field-group">
+                <label for="inputSupaTable">테이블 이름</label>
+                <input id="inputSupaTable" type="text" value="kabal_events" />
+              </div>
+              <div class="field-group">
+                <label for="inputSupaMaxRows">최대 조회 건수</label>
+                <input id="inputSupaMaxRows" type="number" min="1000" max="100000" step="1000" value="20000" />
+              </div>
+            </div>
+          </div>
+
+          <div id="cfgLocalBox" style="display:none; flex-direction:column; gap:8px;">
+            <div class="info-callout" id="localEventCountInfo">현재 브라우저에 저장된 이벤트: 0건</div>
+            <div>
+              <button class="icon-btn" id="clearLocalEventsBtn" type="button">🗑️ 로컬 테스트 기록 초기화</button>
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-top:4px;">
+            <label>📂 또는 로그 파일 직접 업로드 (JSON / CSV)</label>
+            <div class="upload-drop" id="uploadDropArea">
+              여기에 <code>events.json</code> 또는 <code>events.csv</code> 파일을 끌어오거나 클릭하여 선택하세요.
+              <input type="file" id="fileUploadInput" accept=".json,.csv" style="display:none;" />
+            </div>
+            <span class="field-hint">필수 컬럼: <code>ts</code>, <code>event_type</code> (<code>pageview</code> / <code>impression</code> / <code>article_click</code> / <code>link_click</code> / <code>theme_click</code>)</span>
+          </div>
+
+          <div class="modal-msg" id="settingsMsg"></div>
+        </div>
+
+        <!-- Tab 2: Setup Guide -->
+        <div class="modal-pane" data-mpane="guide">
+          <div class="info-callout">
+            <strong>보안 &amp; 개인정보 안내:</strong> 아래 코드는 IP 주소나 개인정보를 저장하지 않고 익명 난수 ID(<code>visitor_id</code>, <code>session_id</code>)와 클릭 메타데이터만 수집합니다. 공개 GitHub 저장소 특성상 관리자 전용 통계를 비공개로 유지하려면 Google Sheets 등 원본 데이터는 별도 관리하세요.
+          </div>
+
+          <div class="code-block-wrap">
+            <div class="code-block-head">
+              <span>① Google Apps Script (Code.gs) — 구글 시트 무료 적재 및 JSON 반환</span>
+              <button class="copy-btn" data-copy-target="codeGas" type="button">복사</button>
+            </div>
+            <pre class="code-pre" id="codeGas">const SHEET_NAME = 'kabal_events';
+const HEADERS = ['ts','event_type','session_id','visitor_id','referrer','utm_source','day_id','article_id','article_title','theme','link_url','view_mode','device'];
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(HEADERS);
+  }
+  return sh;
+}
+
+function doPost(e) {
+  const sh = getSheet_();
+  const data = JSON.parse(e.postData.contents || '{}');
+  sh.appendRow(HEADERS.map(k => data[k] ?? ''));
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  const sh = getSheet_();
+  const rows = sh.getDataRange().getValues();
+  if (rows.length <= 1) {
+    return ContentService.createTextOutput('[]').setMimeType(ContentService.MimeType.JSON);
+  }
+  const head = rows[0];
+  const limit = Math.min(Number(e.parameter.limit || 20000), rows.length - 1);
+  const start = Math.max(1, rows.length - limit);
+  const out = [];
+  for (let i = start; i < rows.length; i++) {
+    const obj = {};
+    head.forEach((h, idx) => obj[h] = rows[i][idx]);
+    out.push(obj);
+  }
+  return ContentService.createTextOutput(JSON.stringify(out))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+
+          <div class="code-block-wrap">
+            <div class="code-block-head">
+              <span>② Supabase SQL 스키마 + RLS 정책 (고속 DB 사용 시)</span>
+              <button class="copy-btn" data-copy-target="codeSupaSql" type="button">복사</button>
+            </div>
+            <pre class="code-pre" id="codeSupaSql">create table if not exists public.kabal_events (
+  id bigserial primary key,
+  ts timestamptz not null default now(),
+  event_type text not null,
+  session_id text,
+  visitor_id text,
+  referrer text,
+  utm_source text,
+  day_id text,
+  article_id text,
+  article_title text,
+  theme text,
+  link_url text,
+  view_mode text,
+  device text
+);
+
+create index if not exists idx_kabal_events_ts on public.kabal_events (ts desc);
+create index if not exists idx_kabal_events_type on public.kabal_events (event_type);
+
+alter table public.kabal_events enable row level security;
+create policy "allow_anon_insert" on public.kabal_events for insert to anon with check (true);
+create policy "allow_anon_select" on public.kabal_events for select to anon using (true);</pre>
+          </div>
+
+          <div class="code-block-wrap">
+            <div class="code-block-head">
+              <span>③ index.html 삽입용 최소 추적 스니펫 (&lt;/body&gt; 직전 붙여넣기)</span>
+              <button class="copy-btn" data-copy-target="codeTrackerSnippet" type="button">복사</button>
+            </div>
+            <pre class="code-pre" id="codeTrackerSnippet"></pre>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="icon-btn" id="testConnBtn" type="button">🔌 연결 테스트</button>
+        <button class="icon-btn primary" id="saveSettingsBtn" type="button">저장 및 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Article Detail Modal -->
+  <div class="modal-backdrop" id="articleDetailModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="detailModalTitle">기사 상세 분석</h3>
+        <button class="modal-close" id="closeDetailBtn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;" id="detailModalBadges"></div>
+        <div class="detail-stats-grid" id="detailModalStats"></div>
+        <div class="panel-card" style="padding:14px;">
+          <div class="panel-title" style="font-size:13.5px;">📈 이 기사의 기간별 노출 · 클릭 · 링크 클릭 추이</div>
+          <div class="chart-box short" id="detailChartWrap">
+            <canvas id="detailChart"></canvas>
+          </div>
+        </div>
+        <div id="detailModalFooterLink"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * [배포 설정] 실제 통계를 모든 기기에서 자동 연동하려면 아래 값을 수정하세요.
+     * - provider: 'demo' | 'gas' | 'supabase' | 'local'
+     * - UI의 '⚙️ 연동 설정' 모달에서 테스트 후 값을 붙여넣으면 편리합니다.
+     * =========================================================================
+     */
+    const DEFAULT_STATS_CONFIG = {
+      provider: 'demo',
+      gasEndpointUrl: '',
+      supabaseUrl: '',
+      supabaseAnonKey: '',
+      supabaseTable: 'kabal_events',
+      supabaseMaxRows: 20000,
+      githubOwner: 'ybcho',
+      githubRepo: 'kabalstory',
+      githubBranch: 'main',
+      githubFolder: 'days'
+    };
+
+    const CONFIG_STORAGE_KEY = 'kabal_analytics_config';
+    const LOCAL_EVENTS_KEY = 'kabal_local_events_v1';
+
+    const THEME_COLORS = [
+      '#2563eb', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6',
+      '#ef4444', '#ec4899', '#14b8a6', '#f97316', '#6366f1',
+      '#84cc16', '#06b6d4'
+    ];
+
+    const REFERRER_COLORS = {
+      '직접 유입': '#2563eb',
+      'X (Twitter)': '#0f172a',
+      'Threads': '#64748b',
+      'Instagram': '#ec4899',
+      'Facebook': '#1d4ed8',
+      'Google 검색': '#10b981',
+      'Naver 검색': '#22c55e',
+      'GeekNews': '#f59e0b',
+      'Reddit': '#f97316',
+      '기타 외부': '#8b5cf6'
+    };
+
+    // Fallback catalog matching index_10.html + extra sample archive items for demo mode
+    const DEMO_ARTICLE_CATALOG = [
+      {
+        article_id: 'd-llm-local',
+        day_id: 'offset-0',
+        theme: 'AI·에이전트',
+        title: '로컬 LLM 실사용 순위: GPT-OSS-20B·Gemma4-26B·Qwen3.8-27B 3파전',
+        link_url: 'https://www.reddit.com/r/LocalLLaMA/comments/1yhierz/what_local_models_do_you_currently_use_december/',
+        weight: 1.55
+      },
+      {
+        article_id: 'd-vibe-coding',
+        day_id: 'offset-0',
+        theme: '개발·인프라',
+        title: "코딩과 '바이브 코딩(Vibe Coding)' 사이의 스펙트럼 논쟁",
+        link_url: 'https://news.hada.io/topic?id=38410',
+        weight: 1.35
+      },
+      {
+        article_id: 'd-pqc-nsa',
+        day_id: 'offset-0',
+        theme: '양자·암호보안',
+        title: '미 백악관 ONCD·NSA·CISA 공동 성명: "AI의 암호 해독 진전, 양자내성암호(PQC) 전환 서둘러야"',
+        link_url: 'https://news.hada.io/topic?id=38442',
+        weight: 1.48
+      },
+      {
+        article_id: 'd-sample-agent',
+        day_id: 'offset-1',
+        theme: 'AI·에이전트',
+        title: '[샘플] 멀티 에이전트 워크플로우 벤치마크 및 토큰 비용 최적화 사례',
+        link_url: 'https://news.hada.io/',
+        weight: 1.12
+      },
+      {
+        article_id: 'd-sample-infra',
+        day_id: 'offset-2',
+        theme: '개발·인프라',
+        title: '[샘플] 정적 사이트 기반 초경량 관측·모니터링 아키텍처 비교',
+        link_url: 'https://news.ycombinator.com/',
+        weight: 0.92
+      },
+      {
+        article_id: 'd-sample-semi',
+        day_id: 'offset-3',
+        theme: '반도체·하드웨어',
+        title: '[샘플] 차세대 온디바이스 NPU 메모리 대역폭 경쟁과 전력 효율 분석',
+        link_url: 'https://news.ycombinator.com/',
+        weight: 1.05
+      },
+      {
+        article_id: 'd-sample-sec',
+        day_id: 'offset-4',
+        theme: '양자·암호보안',
+        title: '[샘플] 오픈소스 공급망 서명 검증 자동화와 제로트러스트 도입 리포트',
+        link_url: 'https://news.hada.io/',
+        weight: 0.85
+      },
+      {
+        article_id: 'd-sample-biz',
+        day_id: 'offset-5',
+        theme: '빅테크·비즈니스',
+        title: '[샘플] 글로벌 SaaS 기업들의 AI 요금제 전환율 및 마진 구조 변화',
+        link_url: 'https://www.reddit.com/',
+        weight: 0.88
+      },
+      {
+        article_id: 'd-sample-robot',
+        day_id: 'offset-6',
+        theme: '로보틱스·모빌리티',
+        title: '[샘플] 휴머노이드 물류 현장 파일럿 투입 결과와 센서 단가 하락 추세',
+        link_url: 'https://www.reddit.com/',
+        weight: 0.78
+      },
+      {
+        article_id: 'd-sample-rag',
+        day_id: 'offset-8',
+        theme: 'AI·에이전트',
+        title: '[샘플] 하이브리드 검색·리랭킹 파이프라인 실서비스 지연시간 단축 팁',
+        link_url: 'https://news.hada.io/',
+        weight: 0.96
+      },
+      {
+        article_id: 'd-sample-db',
+        day_id: 'offset-11',
+        theme: '개발·인프라',
+        title: '[샘플] SQLite WAL 모드와 엣지 배포 환경에서의 동시성 튜닝 가이드',
+        link_url: 'https://news.ycombinator.com/',
+        weight: 0.82
+      },
+      {
+        article_id: 'd-sample-chip',
+        day_id: 'offset-15',
+        theme: '반도체·하드웨어',
+        title: '[샘플] HBM 패키징 수율 동향과 AI 추론 가속기 TCO 비교',
+        link_url: 'https://www.reddit.com/',
+        weight: 0.74
+      }
+    ];
+
+    // App state
+    let state = {
+      config: loadConfig(),
+      rawEvents: [],
+      uploadedFileName: '',
+      repoArticles: [],
+      granularity: 'hourly', // 'hourly' | 'daily' | 'monthly'
+      periodPreset: 'last24h',
+      customDate: '',
+      startDate: '',
+      endDate: '',
+      activeTheme: 'ALL',
+      searchQuery: '',
+      heroSeries: { pv: true, uv: true, imp: true, click: false, link: true },
+      heroType: 'line',
+      themeMetric: 'total',
+      themeChartType: 'bar',
+      topChartMode: 'click',
+      sortKey: 'articleClicks',
+      sortDir: 'desc',
+      themeColorMap: {},
+      modalProvider: 'demo',
+      lastComputed: null
+    };
+
+    const charts = {};
+
+    // ---------- Utility Helpers ----------
+    function safeGetLS(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetLS(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function loadConfig() {
+      const saved = safeGetLS(CONFIG_STORAGE_KEY);
+      if (saved) {
+        try {
+          return Object.assign({}, DEFAULT_STATS_CONFIG, JSON.parse(saved));
+        } catch (e) {}
+      }
+      return Object.assign({}, DEFAULT_STATS_CONFIG);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHttpUrl(url) {
+      if (!url) return '';
+      const s = String(url).trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString('ko-KR');
+    }
+
+    function fmtPct(num, den, digits = 1) {
+      if (!den || den <= 0) return '0.0%';
+      return ((num / den) * 100).toFixed(digits) + '%';
+    }
+
+    function formatDomain(url) {
+      if (!url) return '';
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch (e) {
+        return String(url).slice(0, 32);
+      }
+    }
+
+    function normalizeReferrer(ref, utmSource) {
+      const src = String(utmSource || '').trim().toLowerCase();
+      const raw = String(ref || '').trim().toLowerCase();
+      const check = src || raw;
+      if (!check || check === 'direct' || check === '직접 유입') return '직접 유입';
+      if (check.includes('kabalstory') || check.includes('ybcho.github.io')) return '직접 유입';
+      if (check === 'x' || check.includes('twitter.com') || check.includes('t.co') || check.includes('x.com')) return 'X (Twitter)';
+      if (check.includes('threads')) return 'Threads';
+      if (check.includes('instagram') || check.includes('ig')) return 'Instagram';
+      if (check.includes('facebook') || check.includes('fb.com') || check.includes('fb')) return 'Facebook';
+      if (check.includes('google')) return 'Google 검색';
+      if (check.includes('naver')) return 'Naver 검색';
+      if (check.includes('hada.io') || check.includes('geeknews')) return 'GeekNews';
+      if (check.includes('reddit')) return 'Reddit';
+      return '기타 외부';
+    }
+
+    function normalizeDevice(dev) {
+      const d = String(dev || '').trim().toLowerCase();
+      if (d === 'mobile' || d === '모바일') return '모바일';
+      if (d === 'tablet' || d === '태블릿') return '태블릿';
+      return 'PC';
+    }
+
+    // Deterministic KST (UTC+9) timestamp breakdown
+    function toKstParts(ts) {
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return null;
+      const ms = d.getTime();
+      const k = new Date(ms + 9 * 3600 * 1000);
+      const y = k.getUTCFullYear();
+      const m = String(k.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(k.getUTCDate()).padStart(2, '0');
+      const h = String(k.getUTCHours()).padStart(2, '0');
+      return {
+        ms,
+        y,
+        m,
+        day,
+        h,
+        hourNum: parseInt(h, 10),
+        dateKey: `${y}-${m}-${day}`,
+        monthKey: `${y}-${m}`,
+        hourKey: `${y}-${m}-${day} ${h}:00`
+      };
+    }
+
+    function getTodayKstParts() {
+      return toKstParts(Date.now());
+    }
+
+    function addDaysToDateKey(dateKey, deltaDays) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    function addMonthsToMonthKey(monthKey, deltaMonths) {
+      const [y, m] = monthKey.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1 + deltaMonths, 1));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatShortDate(dateKey) {
+      const parts = dateKey.split('-');
+      if (parts.length !== 3) return dateKey;
+      return `${parseInt(parts[1], 10)}/${parseInt(parts[2], 10)}`;
+    }
+
+    function formatShortMonth(monthKey) {
+      const parts = monthKey.split('-');
+      if (parts.length !== 2) return monthKey;
+      return `${parts[0].slice(2)}.${parts[1]}월`;
+    }
+
+    function getThemeColor(themeName) {
+      if (!state.themeColorMap[themeName]) {
+        const idx = Object.keys(state.themeColorMap).length % THEME_COLORS.length;
+        state.themeColorMap[themeName] = THEME_COLORS[idx];
+      }
+      return state.themeColorMap[themeName];
+    }
+
+    function isDarkMode() {
+      return document.documentElement.getAttribute('data-theme') === 'dark';
+    }
+
+    // ---------- Rich Floating Custom Tooltip ----------
+    const tooltipEl = document.getElementById('floatingTooltip');
+
+    function hideTooltip() {
+      tooltipEl.classList.remove('visible');
+      tooltipEl.setAttribute('aria-hidden', 'true');
+    }
+
+    function showTooltipAt(html, clientX, clientY) {
+      tooltipEl.innerHTML = html;
+      tooltipEl.classList.add('visible');
+      tooltipEl.setAttribute('aria-hidden', 'false');
+      const rect = tooltipEl.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let left = clientX + 16;
+      let top = clientY + 14;
+      if (left + rect.width > vw - 12) left = clientX - rect.width - 16;
+      if (left < 10) left = 10;
+      if (top + rect.height > vh - 12) top = clientY - rect.height - 14;
+      if (top < 10) top = 10;
+      tooltipEl.style.left = `${left}px`;
+      tooltipEl.style.top = `${top}px`;
+    }
+
+    function makeExternalTooltipHandler(contentBuilder) {
+      return function(context) {
+        const { chart, tooltip } = context;
+        if (tooltip.opacity === 0) {
+          hideTooltip();
+          return;
+        }
+        const html = contentBuilder(chart, tooltip);
+        if (!html) {
+          hideTooltip();
+          return;
+        }
+        const canvasRect = chart.canvas.getBoundingClientRect();
+        const x = canvasRect.left + tooltip.caretX;
+        const y = canvasRect.top + tooltip.caretY;
+        showTooltipAt(html, x, y);
+      };
+    }
+
+    // ---------- Seeded PRNG for Stable Demo Simulation ----------
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildDemoEvents() {
+      const today = getTodayKstParts();
+      const seed = parseInt(today.dateKey.replace(/-/g, ''), 10) || 20261218;
+      const rng = mulberry32(seed);
+      const events = [];
+
+      const pickWeighted = (items, weightFn) => {
+        const total = items.reduce((acc, it) => acc + weightFn(it), 0);
+        let r = rng() * total;
+        for (const it of items) {
+          r -= weightFn(it);
+          if (r <= 0) return it;
+        }
+        return items[0];
+      };
+
+      const referrers = [
+        { name: '직접 유입', w: 28 },
+        { name: 'X (Twitter)', w: 21 },
+        { name: 'Threads', w: 15 },
+        { name: 'GeekNews', w: 11 },
+        { name: 'Google 검색', w: 9 },
+        { name: 'Instagram', w: 6 },
+        { name: 'Naver 검색', w: 5 },
+        { name: 'Facebook', w: 3 },
+        { name: 'Reddit', w: 2 }
+      ];
+
+      // Realistic KST hourly curve (00..23)
+      const hourlyWeights = [
+        0.55, 0.35, 0.22, 0.14, 0.12, 0.18,
+        0.38, 0.72, 1.35, 1.75, 1.62, 1.38,
+        1.55, 1.48, 1.25, 1.15, 1.12, 1.24,
+        1.32, 1.50, 1.88, 2.05, 1.72, 1.05
+      ];
+      const pickHour = (maxH = 23) => {
+        let sum = 0;
+        for (let h = 0; h <= maxH; h++) sum += hourlyWeights[h];
+        let r = rng() * sum;
+        for (let h = 0; h <= maxH; h++) {
+          r -= hourlyWeights[h];
+          if (r <= 0) return h;
+        }
+        return maxH;
+      };
+
+      // Build article list mixing live repo titles (if loaded) or sample catalog
+      const catalog = DEMO_ARTICLE_CATALOG.map(a => {
+        const offset = parseInt(a.day_id.replace('offset-', ''), 10) || 0;
+        return {
+          article_id: a.article_id,
+          day_id: addDaysToDateKey(today.dateKey, -offset),
+          theme: a.theme,
+          title: a.title,
+          link_url: a.link_url,
+          weight: a.weight
+        };
+      });
+
+      if (state.repoArticles.length > 0) {
+        state.repoArticles.slice(0, 12).forEach((ra, idx) => {
+          catalog[idx] = {
+            article_id: ra.article_id || `repo-${idx}`,
+            day_id: ra.day_id || addDaysToDateKey(today.dateKey, -Math.min(idx, 7)),
+            theme: ra.theme || 'AI·에이전트',
+            title: ra.title,
+            link_url: ra.link_url || 'https://ybcho.github.io/kabalstory/',
+            weight: 1.5 - idx * 0.06
+          };
+        });
+      }
+
+      const emitSession = (tsMs, isTodayMax) => {
+        const ref = pickWeighted(referrers, r => r.w).name;
+        const devRoll = rng();
+        const device = devRoll < 0.57 ? '모바일' : devRoll < 0.90 ? 'PC' : '태블릿';
+        const sid = `s_${Math.floor(rng() * 1e9)}`;
+        const vid = `v_${Math.floor(rng() * (isTodayMax ? 260 : 1800))}`;
+        const tsIso = new Date(tsMs).toISOString();
+        const vm = rng() < 0.72 ? 'slideshow' : 'grid';
+
+        events.push({
+          ts: tsIso,
+          event_type: 'pageview',
+          session_id: sid,
+          visitor_id: vid,
+          referrer: ref,
+          utm_source: '',
+          day_id: '',
+          article_id: '',
+          article_title: '',
+          theme: '',
+          link_url: '',
+          view_mode: vm,
+          device
+        });
+
+        // Theme filter click
+        if (rng() < 0.44) {
+          const picked = pickWeighted(catalog, c => c.weight);
+          events.push({
+            ts: new Date(tsMs + Math.floor(rng() * 40000)).toISOString(),
+            event_type: 'theme_click',
+            session_id: sid,
+            visitor_id: vid,
+            referrer: ref,
+            day_id: picked.day_id,
+            article_id: '',
+            article_title: '',
+            theme: picked.theme,
+            link_url: '',
+            view_mode: vm,
+            device
+          });
+        }
+
+        // Impressions (2..4 articles seen per visit)
+        const impCount = 2 + Math.floor(rng() * 3);
+        const seenIds = new Set();
+        for (let k = 0; k < impCount; k++) {
+          const art = pickWeighted(catalog, c => c.weight);
+          if (seenIds.has(art.article_id)) continue;
+          seenIds.add(art.article_id);
+          const evTime = tsMs + 15000 + k * Math.floor(12000 + rng() * 18000);
+
+          events.push({
+            ts: new Date(evTime).toISOString(),
+            event_type: 'impression',
+            session_id: sid,
+            visitor_id: vid,
+            referrer: ref,
+            day_id: art.day_id,
+            article_id: art.article_id,
+            article_title: art.title,
+            theme: art.theme,
+            link_url: art.link_url,
+            view_mode: vm,
+            device
+          });
+
+          // Article click
+          const clickProb = Math.min(0.68, 0.24 + art.weight * 0.16);
+          if (rng() < clickProb) {
+            events.push({
+              ts: new Date(evTime + 3000 + Math.floor(rng() * 12000)).toISOString(),
+              event_type: 'article_click',
+              session_id: sid,
+              visitor_id: vid,
+              referrer: ref,
+              day_id: art.day_id,
+              article_id: art.article_id,
+              article_title: art.title,
+              theme: art.theme,
+              link_url: art.link_url,
+              view_mode: vm,
+              device
+            });
+
+            // Outbound link click
+            const linkProb = 0.29 + (ref === 'GeekNews' || ref === 'X (Twitter)' ? 0.12 : 0);
+            if (rng() < linkProb) {
+              events.push({
+                ts: new Date(evTime + 8000 + Math.floor(rng() * 20000)).toISOString(),
+                event_type: 'link_click',
+                session_id: sid,
+                visitor_id: vid,
+                referrer: ref,
+                day_id: art.day_id,
+                article_id: art.article_id,
+                article_title: art.title,
+                theme: art.theme,
+                link_url: art.link_url,
+                view_mode: vm,
+                device
+              });
+            }
+          }
+        }
+      };
+
+      // 1) Recent 30 days with rich daily & hourly density
+      for (let dOff = 29; dOff >= 0; dOff--) {
+        const dateKey = addDaysToDateKey(today.dateKey, -dOff);
+        const [yy, mm, dd] = dateKey.split('-').map(Number);
+        const dow = new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay();
+        const isWeekend = dow === 0 || dow === 6;
+        const baseVisits = dOff <= 2 ? 76 : dOff <= 6 ? 54 : dOff <= 14 ? 42 : 31;
+        const dayVisits = Math.round(baseVisits * (isWeekend ? 0.72 : 1.08) * (0.82 + rng() * 0.42));
+        const maxH = dOff === 0 ? Math.max(0, today.hourNum) : 23;
+        const effectiveVisits = dOff === 0
+          ? Math.max(4, Math.round(dayVisits * ((today.hourNum + 1.5) / 24)))
+          : dayVisits;
+
+        for (let v = 0; v < effectiveVisits; v++) {
+          const h = pickHour(maxH);
+          const min = Math.floor(rng() * 59);
+          const sec = Math.floor(rng() * 59);
+          // KST to UTC millis
+          const utcMs = Date.UTC(yy, mm - 1, dd, h - 9, min, sec);
+          emitSession(utcMs, dOff === 0);
+        }
+      }
+
+      // 2) Previous 11 months (sampled daily sessions for smooth monthly growth curve)
+      for (let mOff = 11; mOff >= 1; mOff--) {
+        const mKey = addMonthsToMonthKey(today.monthKey, -mOff);
+        const [yy, mm] = mKey.split('-').map(Number);
+        const daysInMonth = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+        const monthBaseVisits = Math.round(80 + (12 - mOff) * 34 + rng() * 35);
+        for (let v = 0; v < monthBaseVisits; v++) {
+          const dd = 1 + Math.floor(rng() * daysInMonth);
+          const dateKey = `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+          if (dateKey >= addDaysToDateKey(today.dateKey, -29)) continue;
+          const h = pickHour(23);
+          const utcMs = Date.UTC(yy, mm - 1, dd, h - 9, Math.floor(rng() * 60), Math.floor(rng() * 60));
+          emitSession(utcMs, false);
+        }
+      }
+
+      return events;
+    }
+
+    // ---------- Event Normalization ----------
+    function normalizeEvent(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const tsVal = raw.ts || raw.timestamp || raw.created_at || raw.date;
+      const parts = toKstParts(tsVal);
+      if (!parts) return null;
+
+      let type = String(raw.event_type || raw.type || raw.event || '').trim().toLowerCase();
+      const alias = {
+        page_view: 'pageview', visit: 'pageview', view: 'pageview',
+        article_impression: 'impression', slide_view: 'impression',
+        click: 'article_click', slide_click: 'article_click',
+        outbound: 'link_click', outbound_click: 'link_click', source_click: 'link_click',
+        filter_click: 'theme_click', theme_filter: 'theme_click'
+      };
+      if (alias[type]) type = alias[type];
+      if (!['pageview', 'impression', 'article_click', 'link_click', 'theme_click'].includes(type)) return null;
+
+      const theme = String(raw.theme || '').trim();
+      const articleTitle = String(raw.article_title || raw.title || '').trim();
+      const articleId = String(raw.article_id || (articleTitle ? articleTitle.slice(0, 40) : '')).trim();
+      const ref = normalizeReferrer(raw.referrer || raw.source, raw.utm_source);
+      const vid = String(raw.visitor_id || raw.session_id || 'anon').trim();
+      const sid = String(raw.session_id || vid).trim();
+
+      return {
+        tsMs: parts.ms,
+        ts: new Date(parts.ms).toISOString(),
+        dateKey: parts.dateKey,
+        monthKey: parts.monthKey,
+        hourKey: parts.hourKey,
+        hourNum: parts.hourNum,
+        event_type: type,
+        session_id: sid,
+        visitor_id: vid,
+        referrer: ref,
+        day_id: String(raw.day_id || parts.dateKey).trim(),
+        article_id: articleId,
+        article_title: articleTitle || (articleId ? articleId : '(제목 미상)'),
+        theme: theme || (type === 'pageview' ? '' : '기타'),
+        link_url: safeHttpUrl(raw.link_url || raw.url || ''),
+        view_mode: String(raw.view_mode || '').trim() || 'slideshow',
+        device: normalizeDevice(raw.device)
+      };
+    }
+
+    // ---------- Fetch Live Repo Articles (best-effort) ----------
+    async function tryLoadRepoCatalog() {
+      const cfg = state.config;
+      if (!cfg.githubOwner || !cfg.githubRepo) return;
+      try {
+        const apiUrl = `https://api.github.com/repos/${cfg.githubOwner}/${cfg.githubRepo}/contents/${cfg.githubFolder}?ref=${cfg.githubBranch}`;
+        const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github.v3+json' } });
+        if (!res.ok) return;
+        const files = await res.json();
+        if (!Array.isArray(files)) return;
+        const mdFiles = files
+          .filter(f => f.type === 'file' && f.name.toLowerCase().endsWith('.md'))
+          .sort((a, b) => b.name.localeCompare(a.name))
+          .slice(0, 5);
+
+        const articles = [];
+        for (const f of mdFiles) {
+          const textRes = await fetch(f.download_url || `https://raw.githubusercontent.com/${cfg.githubOwner}/${cfg.githubRepo}/${cfg.githubBranch}/${cfg.githubFolder}/${encodeURIComponent(f.name)}`);
+          if (!textRes.ok) continue;
+          const raw = await textRes.text();
+          const dayId = f.name.replace(/\.md$/i, '');
+          raw.split(/\n(?=##\s+)/).forEach((blk, idx) => {
+            const first = blk.trim().split('\n')[0] || '';
+            if (!first.startsWith('## ')) return;
+            let header = first.replace(/^##\s+/, '').replace(/^\d+[.)]\s*/, '').trim();
+            let theme = '기타';
+            const bm = header.match(/^\[([^\]]+)\]\s*(.*)$/);
+            if (bm) {
+              theme = bm[1].replace(/^신규\s*[:·-]\s*/, '').trim();
+              header = bm[2].trim();
+            }
+            const lm = blk.match(/(?:링크|출처|URL)\**\s*:\s*(?:\[[^\]]*\]\()?(https?:\/\/[^\s)]+)/i);
+            articles.push({
+              article_id: `${dayId}-${idx}`,
+              day_id: dayId,
+              theme,
+              title: header,
+              link_url: lm ? lm[1] : ''
+            });
+          });
+        }
+        if (articles.length > 0) state.repoArticles = articles;
+      } catch (e) {
+        // Silent fallback
+      }
+    }
+
+    // ---------- Data Loaders ----------
+    async function fetchGasEvents(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}limit=20000&t=${Date.now()}`);
+      if (!res.ok) throw new Error(`GAS HTTP ${res.status}`);
+      const json = await res.json();
+      if (!Array.isArray(json)) throw new Error('응답이 JSON 배열 형식이 아닙니다.');
+      return json;
+    }
+
+    async function fetchSupabaseEvents(cfg) {
+      const base = cfg.supabaseUrl.replace(/\/+$/, '');
+      const table = encodeURIComponent(cfg.supabaseTable || 'kabal_events');
+      const maxRows = Math.min(Math.max(Number(cfg.supabaseMaxRows || 20000), 1000), 100000);
+      const pageSize = 1000;
+      let all = [];
+      for (let offset = 0; offset < maxRows; offset += pageSize) {
+        const res = await fetch(`${base}/rest/v1/${table}?select=*&order=ts.desc`, {
+          headers: {
+            apikey: cfg.supabaseAnonKey,
+            Authorization: `Bearer ${cfg.supabaseAnonKey}`,
+            Range: `${offset}-${offset + pageSize - 1}`
+          }
+        });
+        if (!res.ok) {
+          throw new Error(`Supabase HTTP ${res.status}`);
+        }
+        const chunk = await res.json();
+        if (!Array.isArray(chunk) || chunk.length === 0) break;
+        all = all.concat(chunk);
+        if (chunk.length < pageSize) break;
+      }
+      return all;
+    }
+
+    function readLocalEvents() {
+      const raw = safeGetLS(LOCAL_EVENTS_KEY);
+      if (!raw) return [];
+      try {
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    async function loadData(isManualRefresh = false) {
+      const cfg = state.config;
+      const pillBtn = document.getElementById('sourcePillBtn');
+      const pillText = document.getElementById('sourcePillText');
+      const banner = document.getElementById('statusBanner');
+      const statusText = document.getElementById('statusText');
+      const bannerBtn = document.getElementById('bannerSetupBtn');
+
+      pillBtn.className = 'source-pill-btn';
+      banner.className = 'status-banner';
+
+      let rawList = [];
+      let sourceMode = cfg.provider || 'demo';
+
+      try {
+        if (sourceMode === 'uploaded' && state.rawEvents.length > 0 && !isManualRefresh) {
+          pillBtn.classList.add('live');
+          pillText.textContent = `파일: ${state.uploadedFileName}`;
+          statusText.innerHTML = `업로드된 파일 <code>${escapeHtml(state.uploadedFileName)}</code>의 실제 로그 <strong>${fmtNum(state.rawEvents.length)}건</strong>을 분석 중입니다.`;
+          bannerBtn.style.display = 'none';
+          finalizeDataAndRender();
+          return;
+        }
+
+        if (sourceMode === 'gas' && cfg.gasEndpointUrl) {
+          pillText.textContent = 'Google Sheets 불러오는 중...';
+          rawList = await fetchGasEvents(cfg.gasEndpointUrl);
+          pillBtn.classList.add('live');
+          pillText.textContent = 'Google Sheets 실데이터';
+          statusText.innerHTML = `<strong>Google Apps Script</strong> 연동 완료 — 총 <strong>${fmtNum(rawList.length)}건</strong>의 실제 이벤트 로그를 집계하고 있습니다.`;
+          bannerBtn.style.display = 'none';
+        } else if (sourceMode === 'supabase' && cfg.supabaseUrl && cfg.supabaseAnonKey) {
+          pillText.textContent = 'Supabase 불러오는 중...';
+          rawList = await fetchSupabaseEvents(cfg);
+          pillBtn.classList.add('live');
+          pillText.textContent = 'Supabase 실시간';
+          statusText.innerHTML = `<strong>Supabase</strong> 실시간 연동 완료 — 총 <strong>${fmtNum(rawList.length)}건</strong>의 실제 이벤트 로그를 집계하고 있습니다.`;
+          bannerBtn.style.display = 'none';
+        } else if (sourceMode === 'local') {
+          rawList = readLocalEvents();
+          pillBtn.classList.add('local');
+          pillText.textContent = '로컬 브라우저 기록';
+          statusText.innerHTML = `현재 브라우저(<code>localStorage</code>)의 테스트 기록 <strong>${fmtNum(rawList.length)}건</strong>을 표시 중입니다. 추적 코드가 삽입된 <code>index.html</code>을 탐색하면 즉시 누적됩니다.`;
+          bannerBtn.style.display = 'inline-block';
+          bannerBtn.textContent = '외부 DB 연동하기';
+        } else {
+          if (state.repoArticles.length === 0) await tryLoadRepoCatalog();
+          rawList = buildDemoEvents();
+          banner.classList.add('demo');
+          pillText.textContent = '데모 데이터';
+          statusText.innerHTML = `현재 <code>ybcho.github.io/kabalstory/</code>에 수집 DB가 연결되지 않아 <strong>시뮬레이션(데모) 데이터 ${fmtNum(rawList.length)}건</strong>을 표시 중입니다. 실제 방문자 통계를 수집하려면 우측 <strong>실데이터 연동하기</strong>를 눌러 무료 Google Sheets 또는 Supabase를 연결하세요.`;
+          bannerBtn.style.display = 'inline-block';
+          bannerBtn.textContent = '실데이터 연동하기 →';
+        }
+      } catch (err) {
+        console.error('데이터 로드 실패:', err);
+        rawList = buildDemoEvents();
+        banner.classList.add('demo');
+        pillText.textContent = '연동 오류 (데모)';
+        statusText.innerHTML = `외부 데이터 연동 중 오류가 발생했습니다 (<code>${escapeHtml(err.message || 'Unknown error')}</code>). 임시로 <strong>데모 데이터</strong>를 표시합니다. 설정을 확인해 주세요.`;
+        bannerBtn.style.display = 'inline-block';
+        bannerBtn.textContent = '설정 확인';
+      }
+
+      state.rawEvents = rawList.map(normalizeEvent).filter(Boolean).sort((a, b) => a.tsMs - b.tsMs);
+      finalizeDataAndRender();
+    }
+
+    function finalizeDataAndRender() {
+      // Assign stable colors per theme
+      state.themeColorMap = {};
+      const allThemes = Array.from(new Set(state.rawEvents.filter(e => e.theme).map(e => e.theme))).sort();
+      allThemes.forEach((t, idx) => { state.themeColorMap[t] = THEME_COLORS[idx % THEME_COLORS.length]; });
+
+      // Default date pickers
+      const today = getTodayKstParts();
+      if (!state.customDate) state.customDate = addDaysToDateKey(today.dateKey, -1); // yesterday has full 24h
+      if (!state.startDate) state.startDate = addDaysToDateKey(today.dateKey, -13);
+      if (!state.endDate) state.endDate = today.dateKey;
+      document.getElementById('customDateInput').value = state.customDate;
+      document.getElementById('startDateInput').value = state.startDate;
+      document.getElementById('endDateInput').value = state.endDate;
+
+      const updatedAt = getTodayKstParts();
+      document.getElementById('lastUpdatedInfo').textContent = `마지막 집계: ${updatedAt.dateKey} ${updatedAt.h}:00대 KST (원본 ${fmtNum(state.rawEvents.length)}건)`;
+
+      rebuildPeriodSelect();
+      renderThemeFilterPills();
+      renderDashboard();
+    }
+
+    // ---------- Period & Bucket Builder ----------
+    function rebuildPeriodSelect() {
+      const sel = document.getElementById('periodSelect');
+      let opts = [];
+      if (state.granularity === 'hourly') {
+        opts = [
+          { v: 'last24h', l: '최근 24시간 흐름' },
+          { v: 'today', l: '오늘 (00시~23시)' },
+          { v: 'yesterday', l: '어제 (00시~23시)' },
+          { v: 'allHours', l: '전체 기간 시간대 누적 (00~23시)' },
+          { v: 'customDate', l: '특정 날짜 선택...' }
+        ];
+        if (!opts.some(o => o.v === state.periodPreset)) state.periodPreset = 'last24h';
+      } else if (state.granularity === 'daily') {
+        opts = [
+          { v: '7d', l: '최근 7일' },
+          { v: '14d', l: '최근 14일' },
+          { v: '30d', l: '최근 30일' },
+          { v: '90d', l: '최근 90일' },
+          { v: 'allDays', l: '전체 기간' },
+          { v: 'customRange', l: '날짜 범위 직접 지정...' }
+        ];
+        if (!opts.some(o => o.v === state.periodPreset)) state.periodPreset = '30d';
+      } else {
+        opts = [
+          { v: '6m', l: '최근 6개월' },
+          { v: '12m', l: '최근 12개월' },
+          { v: 'allMonths', l: '전체 월' }
+        ];
+        if (!opts.some(o => o.v === state.periodPreset)) state.periodPreset = '12m';
+      }
+
+      sel.innerHTML = opts.map(o => `<option value="${o.v}" ${o.v === state.periodPreset ? 'selected' : ''}>${o.l}</option>`).join('');
+      document.getElementById('singleDateWrap').classList.toggle('visible', state.granularity === 'hourly' && state.periodPreset === 'customDate');
+      document.getElementById('rangeDateWrap').classList.toggle('visible', state.granularity === 'daily' && state.periodPreset === 'customRange');
+    }
+
+    function getBucketConfig() {
+      const today = getTodayKstParts();
+      const buckets = [];
+      let label = '';
+      let rangeText = '';
+      let eventMatcher = null;
+      let prevMatcher = null;
+      let compareLabel = '이전 동기간 대비';
+
+      if (state.granularity === 'hourly') {
+        label = '시간별 클릭 통계';
+        if (state.periodPreset === 'last24h') {
+          const endHourUtc = Date.UTC(today.y, parseInt(today.m, 10) - 1, parseInt(today.day, 10), today.hourNum - 9, 0, 0);
+          const keys = new Set();
+          for (let i = 23; i >= 0; i--) {
+            const p = toKstParts(endHourUtc - i * 3600 * 1000);
+            buckets.push({ key: p.hourKey, label: `${p.h}시`, fullLabel: `${p.dateKey} ${p.h}:00~${p.h}:59` });
+            keys.add(p.hourKey);
+          }
+          const prevKeys = new Set();
+          for (let i = 47; i >= 24; i--) {
+            prevKeys.add(toKstParts(endHourUtc - i * 3600 * 1000).hourKey);
+          }
+          rangeText = `${buckets[0].fullLabel.slice(0, 16)} ~ ${buckets[23].fullLabel.slice(0, 16)} KST`;
+          compareLabel = '직전 24시간 대비';
+          eventMatcher = e => keys.has(e.hourKey) ? e.hourKey : null;
+          prevMatcher = e => prevKeys.has(e.hourKey);
+        } else if (state.periodPreset === 'allHours') {
+          for (let h = 0; h < 24; h++) {
+            const hh = String(h).padStart(2, '0');
+            buckets.push({ key: hh, label: `${hh}시`, fullLabel: `전체 기간 ${hh}:00~${hh}:59 누적` });
+          }
+          rangeText = '전체 로그 시간대(00시~23시) 누적 분포';
+          compareLabel = '';
+          eventMatcher = e => String(e.hourNum).padStart(2, '0');
+          prevMatcher = () => false;
+        } else {
+          const targetDate = state.periodPreset === 'today'
+            ? today.dateKey
+            : state.periodPreset === 'yesterday'
+              ? addDaysToDateKey(today.dateKey, -1)
+              : (state.customDate || today.dateKey);
+          const prevDate = addDaysToDateKey(targetDate, -1);
+          for (let h = 0; h < 24; h++) {
+            const hh = String(h).padStart(2, '0');
+            buckets.push({ key: `${targetDate} ${hh}:00`, label: `${hh}시`, fullLabel: `${targetDate} ${hh}:00~${hh}:59` });
+          }
+          rangeText = `${targetDate} (00:00 ~ 23:59 KST)`;
+          compareLabel = `전일(${prevDate}) 대비`;
+          eventMatcher = e => e.dateKey === targetDate ? e.hourKey : null;
+          prevMatcher = e => e.dateKey === prevDate;
+        }
+      } else if (state.granularity === 'daily') {
+        label = '일별 클릭 통계';
+        let startKey = '';
+        let endKey = today.dateKey;
+        if (state.periodPreset === 'customRange') {
+          startKey = state.startDate || addDaysToDateKey(today.dateKey, -13);
+          endKey = state.endDate || today.dateKey;
+          if (startKey > endKey) { const tmp = startKey; startKey = endKey; endKey = tmp; }
+        } else if (state.periodPreset === 'allDays' && state.rawEvents.length > 0) {
+          startKey = state.rawEvents[0].dateKey;
+          endKey = today.dateKey;
+        } else {
+          const days = state.periodPreset === '7d' ? 7 : state.periodPreset === '14d' ? 14 : state.periodPreset === '90d' ? 90 : 30;
+          startKey = addDaysToDateKey(today.dateKey, -(days - 1));
+        }
+
+        let cur = startKey;
+        let safety = 0;
+        while (cur <= endKey && safety < 500) {
+          buckets.push({ key: cur, label: formatShortDate(cur), fullLabel: `${cur} (KST)` });
+          cur = addDaysToDateKey(cur, 1);
+          safety++;
+        }
+        const span = buckets.length;
+        const prevStart = addDaysToDateKey(startKey, -span);
+        const prevEnd = addDaysToDateKey(startKey, -1);
+        rangeText = `${startKey} ~ ${endKey} (${span}일간)`;
+        compareLabel = `직전 ${span}일 대비`;
+        eventMatcher = e => (e.dateKey >= startKey && e.dateKey <= endKey) ? e.dateKey : null;
+        prevMatcher = e => (e.dateKey >= prevStart && e.dateKey <= prevEnd);
+      } else {
+        label = '월별 클릭 통계';
+        let startM = '';
+        const endM = today.monthKey;
+        if (state.periodPreset === 'allMonths' && state.rawEvents.length > 0) {
+          startM = state.rawEvents[0].monthKey;
+        } else {
+          const mc = state.periodPreset === '6m' ? 6 : 12;
+          startM = addMonthsToMonthKey(endM, -(mc - 1));
+        }
+        let cur = startM;
+        let safety = 0;
+        while (cur <= endM && safety < 60) {
+          buckets.push({ key: cur, label: formatShortMonth(cur), fullLabel: `${cur.replace('-', '년 ')}월` });
+          cur = addMonthsToMonthKey(cur, 1);
+          safety++;
+        }
+        rangeText = `${startM} ~ ${endM} (${buckets.length}개월)`;
+        compareLabel = '';
+        eventMatcher = e => (e.monthKey >= startM && e.monthKey <= endM) ? e.monthKey : null;
+        prevMatcher = () => false;
+      }
+
+      return { buckets, label, rangeText, eventMatcher, prevMatcher, compareLabel };
+    }
+
+    // ---------- Theme Filter Pills ----------
+    function renderThemeFilterPills() {
+      const container = document.getElementById('themeFilters');
+      const counts = new Map();
+      state.rawEvents.forEach(e => {
+        if (!e.theme) return;
+        if (e.event_type === 'article_click' || e.event_type === 'theme_click' || e.event_type === 'link_click') {
+          counts.set(e.theme, (counts.get(e.theme) || 0) + 1);
+        }
+      });
+
+      const sortedThemes = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+      const totalAll = sortedThemes.reduce((s, [, c]) => s + c, 0);
+
+      let html = `
+        <button class="theme-pill ${state.activeTheme === 'ALL' ? 'active' : ''}" data-theme="ALL" type="button">
+          <span>전체 테마</span>
+          <span class="pill-count">${fmtNum(totalAll)}</span>
+        </button>
+      `;
+
+      sortedThemes.forEach(([tName, cnt]) => {
+        const col = getThemeColor(tName);
+        html += `
+          <button class="theme-pill ${state.activeTheme === tName ? 'active' : ''}" data-theme="${escapeHtml(tName)}" type="button">
+            <span class="theme-dot" style="background:${col};"></span>
+            <span>${escapeHtml(tName)}</span>
+            <span class="pill-count">${fmtNum(cnt)}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+      container.querySelectorAll('.theme-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTheme = btn.dataset.theme;
+          renderThemeFilterPills();
+          renderDashboard();
+        });
+      });
+    }
+
+    // ---------- Core Aggregation Engine ----------
+    function computeStats() {
+      const cfg = getBucketConfig();
+      const themeFilter = state.activeTheme;
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const bucketMap = new Map();
+      cfg.buckets.forEach(b => {
+        bucketMap.set(b.key, {
+          key: b.key,
+          label: b.label,
+          fullLabel: b.fullLabel,
+          pv: 0,
+          visitors: new Set(),
+          imp: 0,
+          articleClicks: 0,
+          linkClicks: 0,
+          themeClicks: 0,
+          referrers: new Map(),
+          devices: new Map(),
+          articles: new Map(), // id -> {title, imp, click, link}
+          domains: new Map(),
+          themeBreakdown: new Map() // theme -> { total, theme_click, article_click, link_click, imp }
+        });
+      });
+
+      const periodEvents = [];
+      const allVisitors = new Set();
+      let totalPv = 0, totalImp = 0, totalArticleClicks = 0, totalLinkClicks = 0, totalThemeClicks = 0;
+      const referrerMap = new Map();
+      const deviceMap = new Map([['모바일', 0], ['PC', 0], ['태블릿', 0]]);
+      const themeTotals = new Map();
+      const articleMap = new Map();
+
+      let prevPv = 0, prevImp = 0, prevClicks = 0, prevLinks = 0;
+
+      const matchesSearch = (e) => {
+        if (!q) return true;
+        if (e.event_type === 'pageview' || e.event_type === 'theme_click') return true;
+        return (
+          e.article_title.toLowerCase().includes(q) ||
+          e.theme.toLowerCase().includes(q) ||
+          e.link_url.toLowerCase().includes(q)
+        );
+      };
+
+      const themeOk = (e) => {
+        if (themeFilter === 'ALL') return true;
+        if (e.event_type === 'pageview') return true; // site traffic stays visible as context
+        return e.theme === themeFilter;
+      };
+
+      state.rawEvents.forEach(e => {
+        if (!themeOk(e) || !matchesSearch(e)) return;
+
+        const bKey = cfg.eventMatcher(e);
+        if (bKey && bucketMap.has(bKey)) {
+          const b = bucketMap.get(bKey);
+          periodEvents.push(e);
+
+          if (e.event_type === 'pageview') {
+            b.pv++; totalPv++;
+            b.visitors.add(e.visitor_id); allVisitors.add(e.visitor_id);
+            b.referrers.set(e.referrer, (b.referrers.get(e.referrer) || 0) + 1);
+            b.devices.set(e.device, (b.devices.get(e.device) || 0) + 1);
+            deviceMap.set(e.device, (deviceMap.get(e.device) || 0) + 1);
+            if (!referrerMap.has(e.referrer)) {
+              referrerMap.set(e.referrer, { name: e.referrer, pv: 0, sessions: new Set(), linkSessions: new Set() });
+            }
+            const rEntry = referrerMap.get(e.referrer);
+            rEntry.pv++;
+            rEntry.sessions.add(e.session_id);
+          } else {
+            // Theme tracking
+            const tName = e.theme || '기타';
+            if (!b.themeBreakdown.has(tName)) {
+              b.themeBreakdown.set(tName, { total: 0, theme_click: 0, article_click: 0, link_click: 0, imp: 0 });
+            }
+            const tb = b.themeBreakdown.get(tName);
+            if (!themeTotals.has(tName)) {
+              themeTotals.set(tName, { theme: tName, total: 0, theme_click: 0, article_click: 0, link_click: 0, imp: 0 });
+            }
+            const tt = themeTotals.get(tName);
+
+            if (e.event_type === 'theme_click') {
+              b.themeClicks++; totalThemeClicks++;
+              tb.theme_click++; tb.total++;
+              tt.theme_click++; tt.total++;
+            } else {
+              // Article-level event
+              const aKey = e.article_id || e.article_title;
+              if (!articleMap.has(aKey)) {
+                articleMap.set(aKey, {
+                  article_id: aKey,
+                  title: e.article_title,
+                  theme: tName,
+                  day_id: e.day_id,
+                  link_url: e.link_url,
+                  impressions: 0,
+                  articleClicks: 0,
+                  linkClicks: 0,
+                  buckets: new Map()
+                });
+              }
+              const art = articleMap.get(aKey);
+              if (!art.link_url && e.link_url) art.link_url = e.link_url;
+              if (!art.buckets.has(bKey)) art.buckets.set(bKey, { imp: 0, click: 0, link: 0 });
+              const ab = art.buckets.get(bKey);
+
+              if (!b.articles.has(aKey)) b.articles.set(aKey, { title: e.article_title, imp: 0, click: 0, link: 0 });
+              const ba = b.articles.get(aKey);
+
+              if (e.event_type === 'impression') {
+                b.imp++; totalImp++; tb.imp++; tt.imp++;
+                art.impressions++; ab.imp++; ba.imp++;
+              } else if (e.event_type === 'article_click') {
+                b.articleClicks++; totalArticleClicks++;
+                tb.article_click++; tb.total++;
+                tt.article_click++; tt.total++;
+                art.articleClicks++; ab.click++; ba.click++;
+              } else if (e.event_type === 'link_click') {
+                b.linkClicks++; totalLinkClicks++;
+                tb.link_click++; tb.total++;
+                tt.link_click++; tt.total++;
+                art.linkClicks++; ab.link++; ba.link++;
+                if (e.link_url) {
+                  const dom = formatDomain(e.link_url);
+                  b.domains.set(dom, (b.domains.get(dom) || 0) + 1);
+                }
+                const rEntry = referrerMap.get(e.referrer);
+                if (rEntry) rEntry.linkSessions.add(e.session_id);
+              }
+            }
+          }
+        } else if (cfg.prevMatcher(e)) {
+          if (e.event_type === 'pageview') prevPv++;
+          else if (e.event_type === 'impression') prevImp++;
+          else if (e.event_type === 'article_click') prevClicks++;
+          else if (e.event_type === 'link_click') prevLinks++;
+        }
+      });
+
+      const bucketList = cfg.buckets.map(b => {
+        const d = bucketMap.get(b.key);
+        const topRefs = Array.from(d.referrers.entries()).sort((a, b2) => b2[1] - a[1]).slice(0, 3);
+        const topArts = Array.from(d.articles.values()).sort((a, b2) => (b2.click - a.click) || (b2.imp - a.imp)).slice(0, 1);
+        const topDoms = Array.from(d.domains.entries()).sort((a, b2) => b2[1] - a[1]).slice(0, 2);
+        return {
+          ...d,
+          uv: d.visitors.size,
+          ctr: d.imp > 0 ? (d.articleClicks / d.imp) * 100 : 0,
+          linkRate: d.imp > 0 ? (d.linkClicks / d.imp) * 100 : 0,
+          linkFromClick: d.articleClicks > 0 ? (d.linkClicks / d.articleClicks) * 100 : 0,
+          topRefs,
+          topArticle: topArts[0] || null,
+          topDomains: topDoms
+        };
+      });
+
+      const articlesList = Array.from(articleMap.values()).map(a => ({
+        ...a,
+        ctr: a.impressions > 0 ? (a.articleClicks / a.impressions) * 100 : 0,
+        linkRate: a.impressions > 0 ? (a.linkClicks / a.impressions) * 100 : 0
+      }));
+
+      const themeList = Array.from(themeTotals.values())
+        .sort((a, b) => b[state.themeMetric] - a[state.themeMetric]);
+
+      const referrerList = Array.from(referrerMap.values())
+        .map(r => ({
+          name: r.name,
+          pv: r.pv,
+          sessions: r.sessions.size,
+          linkConv: r.sessions.size > 0 ? (r.linkSessions.size / r.sessions.size) * 100 : 0
+        }))
+        .sort((a, b) => b.pv - a.pv);
+
+      return {
+        cfg,
+        bucketList,
+        periodEvents,
+        totals: {
+          pv: totalPv,
+          uv: allVisitors.size,
+          imp: totalImp,
+          articleClicks: totalArticleClicks,
+          linkClicks: totalLinkClicks,
+          themeClicks: totalThemeClicks,
+          prevPv, prevImp, prevClicks, prevLinks
+        },
+        articlesList,
+        themeList,
+        referrerList,
+        deviceMap
+      };
+    }
+
+    // ---------- Delta Helper ----------
+    function setDeltaBadge(elId, curr, prev, compareLabel) {
+      const el = document.getElementById(elId);
+      if (!compareLabel) {
+        el.textContent = '-';
+        el.className = 'kpi-delta flat';
+        el.title = '';
+        return;
+      }
+      el.title = compareLabel;
+      if (prev <= 0 && curr <= 0) {
+        el.textContent = '0.0%';
+        el.className = 'kpi-delta flat';
+        return;
+      }
+      if (prev <= 0) {
+        el.textContent = 'NEW';
+        el.className = 'kpi-delta up';
+        return;
+      }
+      const pct = ((curr - prev) / prev) * 100;
+      const sign = pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : '';
+      el.textContent = `${sign}${Math.abs(pct).toFixed(1)}%`;
+      el.className = `kpi-delta ${pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat'}`;
+    }
+
+    // ---------- Chart Helpers ----------
+    function getGridColor() {
+      return getComputedStyle(document.documentElement).getPropertyValue('--chart-grid').trim() || 'rgba(148,163,184,0.22)';
+    }
+    function getTickColor() {
+      return getComputedStyle(document.documentElement).getPropertyValue('--chart-tick').trim() || '#64748b';
+    }
+    function ensureChartCanvas(wrapId, canvasId) {
+      const wrap = document.getElementById(wrapId);
+      if (typeof Chart === 'undefined') {
+        wrap.innerHTML = `<div class="chart-fallback">Chart.js 라이브러리를 불러오지 못했습니다 (오프라인/CDN 차단 상태). KPI 및 상세 표는 정상적으로 확인할 수 있습니다.</div>`;
+        return null;
+      }
+      let canvas = document.getElementById(canvasId);
+      if (!canvas) {
+        wrap.innerHTML = `<canvas id="${canvasId}"></canvas>`;
+        canvas = document.getElementById(canvasId);
+      }
+      return canvas;
+    }
+
+    function destroyChart(key) {
+      if (charts[key]) {
+        charts[key].destroy();
+        charts[key] = null;
+      }
+    }
+
+    // ---------- Render Full Dashboard ----------
+    function renderDashboard() {
+      const stats = computeStats();
+      state.lastComputed = stats;
+
+      // Header & quick chips
+      document.getElementById('sheetTitle').textContent = stats.cfg.label;
+      document.getElementById('heroPeriodTag').textContent =
+        state.granularity === 'hourly' ? '시간별' : state.granularity === 'daily' ? '일별' : '월별';
+      document.getElementById('sheetRangePill').textContent = stats.cfg.rangeText;
+      document.getElementById('chipEventCount').textContent = fmtNum(stats.periodEvents.length);
+      document.getElementById('chipArticleCount').textContent = fmtNum(stats.articlesList.length);
+      document.getElementById('chipAvgCtr').textContent = fmtPct(stats.totals.articleClicks, stats.totals.imp);
+
+      // Tab badges
+      const uniqueDates = new Set(state.rawEvents.map(e => e.dateKey));
+      const uniqueMonths = new Set(state.rawEvents.map(e => e.monthKey));
+      document.getElementById('tabCountHourly').textContent = '24';
+      document.getElementById('tabCountDaily').textContent = String(Math.max(1, uniqueDates.size));
+      document.getElementById('tabCountMonthly').textContent = String(Math.max(1, uniqueMonths.size));
+
+      // KPIs
+      const t = stats.totals;
+      document.getElementById('kpiPv').textContent = fmtNum(t.pv);
+      setDeltaBadge('kpiPvDelta', t.pv, t.prevPv, stats.cfg.compareLabel);
+      document.getElementById('kpiPvSub').textContent = state.activeTheme === 'ALL'
+        ? `순 방문자(UV) ${fmtNum(t.uv)}명`
+        : `전체 유입 기준 (UV ${fmtNum(t.uv)}명)`;
+
+      document.getElementById('kpiImp').textContent = fmtNum(t.imp);
+      setDeltaBadge('kpiImpDelta', t.imp, t.prevImp, stats.cfg.compareLabel);
+      document.getElementById('kpiImpSub').textContent = `기사당 평균 ${t.imp && stats.articlesList.length ? (t.imp / stats.articlesList.length).toFixed(1) : '0.0'}회 노출`;
+
+      document.getElementById('kpiClicks').textContent = fmtNum(t.articleClicks);
+      setDeltaBadge('kpiClicksDelta', t.articleClicks, t.prevClicks, stats.cfg.compareLabel);
+      document.getElementById('kpiClicksSub').textContent = `평균 클릭률(CTR) ${fmtPct(t.articleClicks, t.imp)}`;
+
+      document.getElementById('kpiLinks').textContent = fmtNum(t.linkClicks);
+      setDeltaBadge('kpiLinksDelta', t.linkClicks, t.prevLinks, stats.cfg.compareLabel);
+      document.getElementById('kpiLinksSub').textContent = `노출 대비 ${fmtPct(t.linkClicks, t.imp)} · 클릭 대비 ${fmtPct(t.linkClicks, t.articleClicks)}`;
+
+      const themeByTotal = [...stats.themeList].sort((a, b) => b.total - a.total);
+      const totalThemeSum = themeByTotal.reduce((s, x) => s + x.total, 0);
+      if (themeByTotal.length > 0 && themeByTotal[0].total > 0) {
+        document.getElementById('kpiTopTheme').textContent = themeByTotal[0].theme;
+        document.getElementById('kpiTopThemeSub').textContent = `총 ${fmtNum(themeByTotal[0].total)}회 클릭 · 비중 ${fmtPct(themeByTotal[0].total, totalThemeSum)}`;
+      } else {
+        document.getElementById('kpiTopTheme').textContent = '-';
+        document.getElementById('kpiTopThemeSub').textContent = '클릭 데이터 없음';
+      }
+
+      // Render all charts & table
+      renderHeroTrafficChart(stats);
+      renderArticleTrendChart(stats);
+      renderLinkTrendChart(stats);
+      renderThemeTrendChart(stats);
+      renderThemeDoughnut(stats);
+      renderReferrerChart(stats);
+      renderDeviceBar(stats);
+      renderTopArticlesChart(stats);
+      renderArticlesTable(stats);
+    }
+
+    // ---------- Chart 1: Hero Traffic & Overview ----------
+    function renderHeroTrafficChart(stats) {
+      const canvas = ensureChartCanvas('trafficChartWrap', 'trafficChart');
+      if (!canvas) return;
+      destroyChart('hero');
+
+      const labels = stats.bucketList.map(b => b.label);
+      const isBar = state.heroType === 'bar';
+      const ctx = canvas.getContext('2d');
+
+      const makeGrad = (rgb) => {
+        const g = ctx.createLinearGradient(0, 0, 0, 300);
+        g.addColorStop(0, `rgba(${rgb}, 0.24)`);
+        g.addColorStop(1, `rgba(${rgb}, 0.01)`);
+        return g;
+      };
+
+      const seriesDefs = [
+        { key: 'pv', label: '유입량 (PV)', color: '#2563eb', rgb: '37,99,235', data: stats.bucketList.map(b => b.pv) },
+        { key: 'uv', label: '순 방문자 (UV)', color: '#0ea5e9', rgb: '14,165,233', data: stats.bucketList.map(b => b.uv) },
+        { key: 'imp', label: '기사 노출 수', color: '#64748b', rgb: '100,116,139', data: stats.bucketList.map(b => b.imp) },
+        { key: 'click', label: '기사 클릭 수', color: '#10b981', rgb: '16,185,129', data: stats.bucketList.map(b => b.articleClicks) },
+        { key: 'link', label: '원문 링크 클릭', color: '#f59e0b', rgb: '245,158,11', data: stats.bucketList.map(b => b.linkClicks) }
+      ];
+
+      const datasets = seriesDefs.filter(s => state.heroSeries[s.key]).map(s => ({
+        label: s.label,
+        data: s.data,
+        borderColor: s.color,
+        backgroundColor: isBar ? s.color : makeGrad(s.rgb),
+        borderWidth: isBar ? 0 : 2.5,
+        borderRadius: isBar ? 6 : 0,
+        tension: 0.32,
+        fill: !isBar && s.key === 'pv',
+        pointRadius: stats.bucketList.length > 45 ? 0 : 3.2,
+        pointHoverRadius: 6,
+        pointBackgroundColor: s.color,
+        pointBorderColor: isDarkMode() ? '#111827' : '#ffffff',
+        pointBorderWidth: 1.5
+      }));
+
+      charts.hero = new Chart(ctx, {
+        type: isBar ? 'bar' : 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external: makeExternalTooltipHandler((chart, tt) => {
+                const idx = tt.dataPoints?.[0]?.dataIndex;
+                if (idx === undefined) return '';
+                const b = stats.bucketList[idx];
+                const rows = tt.dataPoints.map(dp => `
+                  <div class="tt-row">
+                    <span class="tt-label"><span class="tt-swatch" style="background:${dp.dataset.borderColor};"></span>${escapeHtml(dp.dataset.label)}</span>
+                    <span class="tt-val">${fmtNum(dp.raw)}</span>
+                  </div>
+                `).join('');
+                const refText = b.topRefs.length
+                  ? b.topRefs.map(([n, c]) => `${escapeHtml(n)}(${c})`).join(', ')
+                  : '데이터 없음';
+                const topArtText = b.topArticle
+                  ? `${escapeHtml(b.topArticle.title.slice(0, 34))}${b.topArticle.title.length > 34 ? '…' : ''} (${b.topArticle.click}클릭)`
+                  : '없음';
+                const devSum = Array.from(b.devices.values()).reduce((s, x) => s + x, 0);
+                const mobPct = devSum ? Math.round(((b.devices.get('모바일') || 0) / devSum) * 100) : 0;
+                return `
+                  <div class="tt-title">${escapeHtml(b.fullLabel)}</div>
+                  ${rows}
+                  <div class="tt-extra">
+                    <div>CTR: <strong>${b.ctr.toFixed(1)}%</strong> · 링크 전환율: <strong>${b.linkRate.toFixed(1)}%</strong> · 모바일 <strong>${mobPct}%</strong></div>
+                    <div>유입 TOP: <strong>${refText}</strong></div>
+                    <div>인기 기사: <strong>${topArtText}</strong></div>
+                  </div>
+                `;
+              })
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: getTickColor(), maxRotation: 0, autoSkipPadding: 10, font: { family: 'Pretendard', size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: getGridColor() },
+              ticks: { color: getTickColor(), precision: 0, font: { family: 'Pretendard', size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // ---------- Chart 2: Article Impressions vs Clicks + CTR ----------
+    function renderArticleTrendChart(stats) {
+      const canvas = ensureChartCanvas('articleTrendChartWrap', 'articleTrendChart');
+      if (!canvas) return;
+      destroyChart('articleTrend');
+
+      const labels = stats.bucketList.map(b => b.label);
+      charts.articleTrend = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: '노출 수',
+              data: stats.bucketList.map(b => b.imp),
+              backgroundColor: 'rgba(100, 116, 139, 0.42)',
+              borderColor: '#64748b',
+              borderWidth: 1,
+              borderRadius: 5,
+              yAxisID: 'y'
+            },
+            {
+              label: '기사 클릭 수',
+              data: stats.bucketList.map(b => b.articleClicks),
+              backgroundColor: '#10b981',
+              borderRadius: 5,
+              yAxisID: 'y'
+            },
+            {
+              label: 'CTR (%)',
+              type: 'line',
+              data: stats.bucketList.map(b => Number(b.ctr.toFixed(1))),
+              borderColor: '#8b5cf6',
+              backgroundColor: '#8b5cf6',
+              borderWidth: 2,
+              tension: 0.3,
+              pointRadius: stats.bucketList.length > 40 ? 0 : 2.8,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', align: 'end', labels: { boxWidth: 10, color: getTickColor(), font: { family: 'Pretendard', size: 11 } } },
+            tooltip: {
+              enabled: false,
+              external: makeExternalTooltipHandler((chart, tt) => {
+                const idx = tt.dataPoints?.[0]?.dataIndex;
+                if (idx === undefined) return '';
+                const b = stats.bucketList[idx];
+                const topArt = b.topArticle
+                  ? `${escapeHtml(b.topArticle.title.slice(0, 38))}${b.topArticle.title.length > 38 ? '…' : ''}`
+                  : '데이터 없음';
+                return `
+                  <div class="tt-title">${escapeHtml(b.fullLabel)}</div>
+                  <div class="tt-row"><span class="tt-label"><span class="tt-swatch" style="background:#64748b;"></span>기사 노출 수</span><span class="tt-val">${fmtNum(b.imp)}회</span></div>
+                  <div class="tt-row"><span class="tt-label"><span class="tt-swatch" style="background:#10b981;"></span>기사 클릭 수</span><span class="tt-val">${fmtNum(b.articleClicks)}회</span></div>
+                  <div class="tt-row"><span class="tt-label"><span class="tt-swatch" style="background:#8b5cf6;"></span>클릭률 (CTR)</span><span class="tt-val">${b.ctr.toFixed(1)}%</span></div>
+                  <div class="tt-extra">
+                    <div>1위 기사: <strong>${topArt}</strong></div>
+                    ${b.topArticle ? `<div>해당 기사 노출 <strong>${fmtNum(b.topArticle.imp)}</strong> · 클릭 <strong>${fmtNum(b.topArticle.click)}</strong></div>` : ''}
+                  </div>
+                `;
+              })
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getTickColor(), maxRotation: 0, autoSkipPadding: 8, font: { family: 'Pretendard', size: 11 } } },
+            y: { beginAtZero: true, grid: { color: getGridColor() }, ticks: { color: getTickColor(), precision: 0, font: { family: 'Pretendard', size: 11 } } },
+            y1: { beginAtZero: true, suggestedMax: 100, position: 'right', grid: { display: false }, ticks: { color: '#8b5cf6', callback: v => v + '%', font: { family: 'Pretendard', size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // ---------- Chart 3: Outbound Link Clicks & Conversion ----------
+    function renderLinkTrendChart(stats) {
+      const canvas = ensureChartCanvas('linkTrendChartWrap', 'linkTrendChart');
+      if (!canvas) return;
+      destroyChart('linkTrend');
+
+      const labels = stats.bucketList.map(b => b.label);
+      charts.linkTrend = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: '원문 링크 클릭',
+              data: stats.bucketList.map(b => b.linkClicks),
+              backgroundColor: 'rgba(245, 158, 11, 0.85)',
+              borderRadius: 5,
+              yAxisID: 'y'
+            },
+            {
+              label: '노출 대비 전환율(%)',
+              type: 'line',
+              data: stats.bucketList.map(b => Number(b.linkRate.toFixed(1))),
+              borderColor: '#2563eb',
+              backgroundColor: '#2563eb',
+              borderWidth: 2,
+              tension: 0.3,
+              pointRadius: stats.bucketList.length > 40 ? 0 : 2.8,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', align: 'end', labels: { boxWidth: 10, color: getTickColor(), font: { family: 'Pretendard', size: 11 } } },
+            tooltip: {
+              enabled: false,
+              external: makeExternalTooltipHandler((chart, tt) => {
+                const idx = tt.dataPoints?.[0]?.dataIndex;
+                if (idx === undefined) return '';
+                const b = stats.bucketList[idx];
+                const domTxt = b.topDomains.length
+                  ? b.topDomains.map(([d, c]) => `${escapeHtml(d)}(${c})`).join(', ')
+                  : '클릭 없음';
+                return `
+                  <div class="tt-title">${escapeHtml(b.fullLabel)}</div>
+                  <div class="tt-row"><span class="tt-label"><span class="tt-swatch" style="background:#f59e0b;"></span>원문 링크 클릭 수</span><span class="tt-val">${fmtNum(b.linkClicks)}회</span></div>
+                  <div class="tt-row"><span class="tt-label"><span class="tt-swatch" style="background:#2563eb;"></span>노출 대비 전환율</span><span class="tt-val">${b.linkRate.toFixed(1)}%</span></div>
+                  <div class="tt-row"><span class="tt-label">클릭 대비 링크율</span><span class="tt-val">${b.linkFromClick.toFixed(1)}%</span></div>
+                  <div class="tt-extra">
+                    <div>최다 이동 도메인: <strong>${domTxt}</strong></div>
+                  </div>
+                `;
+              })
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getTickColor(), maxRotation: 0, autoSkipPadding: 8, font: { family: 'Pretendard', size: 11 } } },
+            y: { beginAtZero: true, grid: { color: getGridColor() }, ticks: { color: getTickColor(), precision: 0, font: { family: 'Pretendard', size: 11 } } },
+            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { color: '#2563eb', callback: v => v + '%', font: { family: 'Pretendard', size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // ---------- Chart 4: Theme Clicks Time Series ----------
+    function renderThemeTrendChart(stats) {
+      const canvas = ensureChartCanvas('themeTrendChartWrap', 'themeTrendChart');
+      if (!canvas) return;
+      destroyChart('themeTrend');
+
+      const metric = state.themeMetric;
+      const isLine = state.themeChartType === 'line';
+      const labels = stats.bucketList.map(b => b.label);
+      const activeThemes = stats.themeList.slice(0, 8).map(t => t.theme);
+
+      const datasets = activeThemes.map(tName => {
+        const col = getThemeColor(tName);
+        return {
+          label: tName,
+          data: stats.bucketList.map(b => {
+            const tb = b.themeBreakdown.get(tName);
+            return tb ? (tb[metric] || 0) : 0;
+          }),
+          backgroundColor: col,
+          borderColor: col,
+          borderWidth: isLine ? 2.2 : 0,
+          tension: 0.3,
+          pointRadius: stats.bucketList.length > 40 ? 0 : 2.5,
+          fill: false,
+          borderRadius: isLine ? 0 : 3
+        };
+      });
+
+      charts.themeTrend = new Chart(canvas.getContext('2d'), {
+        type: isLine ? 'line' : 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', align: 'start', labels: { boxWidth: 10, color: getTickColor(), font: { family: 'Pretendard', size: 11 } } },
+            tooltip: {
+              enabled: false,
+              external: makeExternalTooltipHandler((chart, tt) => {
+                const idx = tt.dataPoints?.[0]?.dataIndex;
+                if (idx === undefined) return '';
+                const b = stats.bucketList[idx];
+                const items = [...tt.dataPoints].sort((a, z) => (z.raw || 0) - (a.raw || 0));
+                const sum = items.reduce((s, d) => s + Number(d.raw || 0), 0);
+                const rows = items.map(dp => {
+                  const pct = sum > 0 ? ((Number(dp.raw || 0) / sum) * 100).toFixed(1) : '0.0';
+                  return `
+                    <div class="tt-row">
+                      <span class="tt-label"><span class="tt-swatch" style="background:${dp.dataset.borderColor};"></span>${escapeHtml(dp.dataset.label)}</span>
+                      <span class="tt-val">${fmtNum(dp.raw)} (${pct}%)</span>
+                    </div>
+                  `;
+                }).join('');
+                return `
+                  <div class="tt-title">${escapeHtml(b.fullLabel)} · 테마 합계 ${fmtNum(sum)}회</div>
+                  ${rows}
+                `;
+              })
+            }
+          },
+          scales: {
+            x: { stacked: !isLine, grid: { display: false }, ticks: { color: getTickColor(), maxRotation: 0, autoSkipPadding: 8, font: { family: 'Pretendard', size: 11 } } },
+            y: { stacked: !isLine, beginAtZero: true, grid: { color: getGridColor() }, ticks: { color: getTickColor(), precision: 0, font: { family: 'Pretendard', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // ---------- Chart 5: Theme Doughnut Share ----------
+    function renderThemeDoughnut(stats) {
+      const canvas = ensureChartCanvas('themeDoughnutChartWrap', 'themeDoughnutChart');
+      const metric = state.themeMetric;
+      const metricNames = {
+        total: '총 클릭',
+        article_click: '기사 클릭',
+        theme_click: '필터 클릭',
+        link_click: '링크 클릭'
+      };
+      const items = stats.themeList.filter(t => t[metric] > 0);
+      const total = items.reduce((s, t) => s + t[metric], 0);
+      document.getElementById('doughnutCenterVal').textContent = fmtNum(total);
+      document.getElementById('doughnutCenterLbl').textContent = metricNames[metric] || '총 클릭';
+
+      const legendEl = document.getElementById('themeLegendList');
+      if (items.length === 0) {
+        legendEl.innerHTML = `<div class="empty-state" style="padding:18px;">표시할 테마 데이터가 없습니다.</div>`;
+      } else {
+        legendEl.innerHTML = items.map(it => {
+          const col = getThemeColor(it.theme);
+          return `
+            <div class="legend-item" data-theme="${escapeHtml(it.theme)}" title="클릭하여 '${escapeHtml(it.theme)}' 테마로 필터링">
+              <div class="legend-left">
+                <span class="theme-dot" style="background:${col};"></span>
+                <span class="legend-name">${escapeHtml(it.theme)}</span>
+              </div>
+              <div class="legend-right">
+                <span class="legend-num">${fmtNum(it[metric])}</span>
+                <span class="legend-pct">${fmtPct(it[metric], total)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+        legendEl.querySelectorAll('.legend-item').forEach(el => {
+          el.addEventListener('click', () => {
+            const target = el.dataset.theme;
+            state.activeTheme = state.activeTheme === target ? 'ALL' : target;
+            renderThemeFilterPills();
+            renderDashboard();
+          });
+        });
+      }
+
+      if (!canvas) return;
+      destroyChart('themeDoughnut');
+
+      charts.themeDoughnut = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: items.map(i => i.theme),
+          datasets: [{
+            data: items.map(i => i[metric]),
+            backgroundColor: items.map(i => getThemeColor(i.theme)),
+            borderWidth: 2,
+            borderColor: isDarkMode() ? '#111827' : '#ffffff',
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external: makeExternalTooltipHandler((chart, tt) => {
+                const idx = tt.dataPoints?.[0]?.dataIndex;
+                if (idx === undefined) return '';
+                const it = items[idx];
+                const col = getThemeColor(it.theme);
+                return `
+                  <div class="tt-title"><span class="tt-swatch" style="background:${col}; display:inline-block; vertical-align:middle; margin-right:6px;"></span>${escapeHtml(it.theme)}</div>
+                  <div class="tt-row"><span class="tt-label">전체 합계 클릭</span><span class="tt-val">${fmtNum(it.total)}회</span></div>
+                  <div class="tt-row"><span class="tt-label">선택 지표 비중</span><span class="tt-val">${fmtPct(it[metric], total)}</span></div>
+                  <div class="tt-extra">
+                    <div>기사 클릭 <strong>${fmtNum(it.article_click)}</strong> · 링크 클릭 <strong>${fmtNum(it.link_click)}</strong> · 필터 클릭 <strong>${fmtNum(it.theme_click)}</strong></div>
+                    <div>기사 노출 <strong>${fmtNum(it.imp)}</strong> · 평균 CTR <strong>${fmtPct(it.article_click, it.imp)}</strong></div>
+                  </div>
+                `;
+              })
+            }
+          }
+        }
+      });
+    }
+
+    // ---------- Chart 6: Referrer Horizontal Bar ----------
+    function renderReferrerChart(stats) {
+      const canvas = ensureChartCanvas('referrerChartWrap', 'referrerChart');
+      if (!canvas) return;
+      destroyChart('referrer');
+
+      const refs = stats.referrerList.slice(0, 8);
+      const totalPv = refs.reduce((s, r) => s + r.pv, 0);
+
+      charts.referrer = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: refs.map(r => r.name),
+          datasets: [{
+            label: '유입 수 (PV)',
+            data: refs.map(r => r.pv),
+            backgroundColor: refs.map(r => REFERRER_COLORS[r.name] || '#2563eb'),
+            borderRadius: 6,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external: makeExternalTooltipHandler((chart, tt) => {
+                const idx = tt.dataPoints?.[0]?.dataIndex;
+                if (idx === undefined) return '';
+                const r = refs[idx];
+                return `
+                  <div class="tt-title">${escapeHtml(r.name)}</div>
+                  <div class="tt-row"><span class="tt-label">유입 수 (PV)</span><span class="tt-val">${fmtNum(r.pv)}회</span></div>
+                  <div class="tt-row"><span class="tt-label">유입 비중</span><span class="tt-val">${fmtPct(r.pv, totalPv)}</span></div>
+                  <div class="tt-extra">
+                    <div>세션 수: <strong>${fmtNum(r.sessions)}</strong> · 원문 클릭 전환 세션율: <strong>${r.linkConv.toFixed(1)}%</strong></div>
+                  </div>
+                `;
+              })
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: getGridColor() }, ticks: { color: getTickColor(), precision: 0, font: { family: 'Pretendard', size: 11 } } },
+            y: { grid: { display: false }, ticks: { color: getTickColor(), font: { family: 'Pretendard', size: 11.5, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    function renderDeviceBar(stats) {
+      const dm = stats.deviceMap;
+      const items = [
+        { name: '모바일', count: dm.get('모바일') || 0, color: '#2563eb' },
+        { name: 'PC', count: dm.get('PC') || 0, color: '#10b981' },
+        { name: '태블릿', count: dm.get('태블릿') || 0, color: '#f59e0b' }
+      ];
+      const total = items.reduce((s, x) => s + x.count, 0);
+      document.getElementById('deviceTotalLabel').textContent = `총 ${fmtNum(total)}세션`;
+      document.getElementById('deviceStack').innerHTML = items.map(it => {
+        const pct = total > 0 ? (it.count / total) * 100 : 0;
+        return `<div class="device-seg" style="width:${pct}%; background:${it.color};" data-dev="${it.name}" data-cnt="${it.count}" data-pct="${pct.toFixed(1)}"></div>`;
+      }).join('');
+      document.getElementById('deviceLabels').innerHTML = items.map(it => {
+        return `<span class="device-lbl-item"><span class="theme-dot" style="background:${it.color};"></span>${it.name} <strong>${fmtNum(it.count)}</strong> (${fmtPct(it.count, total)})</span>`;
+      }).join('');
+
+      document.querySelectorAll('#deviceStack .device-seg').forEach(seg => {
+        seg.addEventListener('mousemove', e => {
+          showTooltipAt(`
+            <div class="tt-title">기기: ${seg.dataset.dev}</div>
+            <div class="tt-row"><span class="tt-label">유입 세션</span><span class="tt-val">${fmtNum(seg.dataset.cnt)}회</span></div>
+            <div class="tt-row"><span class="tt-label">비중</span><span class="tt-val">${seg.dataset.pct}%</span></div>
+          `, e.clientX, e.clientY);
+        });
+        seg.addEventListener('mouseleave', hideTooltip);
+      });
+    }
+
+    // ---------- Chart 7: Top 10 Articles Horizontal Comparison ----------
+    function renderTopArticlesChart(stats) {
+      const canvas = ensureChartCanvas('topArticlesChartWrap', 'topArticlesChart');
+      if (!canvas) return;
+      destroyChart('topArticles');
+
+      const mode = state.topChartMode;
+      const top = [...stats.articlesList]
+        .sort((a, b) => mode === 'link'
+          ? (b.linkClicks - a.linkClicks) || (b.impressions - a.impressions)
+          : (b.articleClicks - a.articleClicks) || (b.impressions - a.impressions))
+        .slice(0, 10);
+
+      charts.topArticles = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: top.map((a, i) => `${i + 1}. ${a.title.length > 20 ? a.title.slice(0, 20) + '…' : a.title}`),
+          datasets: [
+            {
+              label: '노출 수',
+              data: top.map(a => a.impressions),
+              backgroundColor: 'rgba(100, 116, 139, 0.35)',
+              borderColor: '#64748b',
+              borderWidth: 1,
+              borderRadius: 4
+            },
+            {
+              label: mode === 'link' ? '원문 링크 클릭' : '기사 클릭 수',
+              data: top.map(a => mode === 'link' ? a.linkClicks : a.articleClicks),
+              backgroundColor: mode === 'link' ? '#f59e0b' : '#10b981',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', align: 'end', labels: { boxWidth: 10, color: getTickColor(), font: { family: 'Pretendard', size: 11 } } },
+            tooltip: {
+              enabled: false,
+              external: makeExternalTooltipHandler((chart, tt) => {
+                const idx = tt.dataPoints?.[0]?.dataIndex;
+                if (idx === undefined) return '';
+                const a = top[idx];
+                return `
+                  <div class="tt-title">${escapeHtml(a.title)}</div>
+                  <div class="tt-row"><span class="tt-label">테마</span><span class="tt-val">${escapeHtml(a.theme)}</span></div>
+                  <div class="tt-row"><span class="tt-label"><span class="tt-swatch" style="background:#64748b;"></span>노출 수</span><span class="tt-val">${fmtNum(a.impressions)}회</span></div>
+                  <div class="tt-row"><span class="tt-label"><span class="tt-swatch" style="background:#10b981;"></span>기사 클릭 수</span><span class="tt-val">${fmtNum(a.articleClicks)}회</span></div>
+                  <div class="tt-row"><span class="tt-label"><span class="tt-swatch" style="background:#f59e0b;"></span>원문 링크 클릭</span><span class="tt-val">${fmtNum(a.linkClicks)}회</span></div>
+                  <div class="tt-extra">
+                    <div>CTR: <strong>${a.ctr.toFixed(1)}%</strong> · 노출 대비 링크 전환: <strong>${a.linkRate.toFixed(1)}%</strong></div>
+                  </div>
+                `;
+              })
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: getGridColor() }, ticks: { color: getTickColor(), precision: 0, font: { family: 'Pretendard', size: 10.5 } } },
+            y: { grid: { display: false }, ticks: { color: getTickColor(), font: { family: 'Pretendard', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // ---------- Detailed Articles Table ----------
+    function renderArticlesTable(stats) {
+      const tbody = document.getElementById('articlesTableBody');
+      const list = [...stats.articlesList];
+
+      const k = state.sortKey;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      list.sort((a, b) => (a[k] - b[k]) * dir || (b.impressions - a.impressions));
+
+      document.getElementById('tableCountPill').textContent = `${fmtNum(list.length)}건`;
+
+      document.querySelectorAll('thead th.sortable').forEach(th => {
+        const ind = th.querySelector('.sort-ind');
+        if (th.dataset.sort === k) ind.textContent = state.sortDir === 'asc' ? '▲' : '▼';
+        else ind.textContent = '↕';
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">선택한 기간·테마·검색 조건에 해당하는 기사 데이터가 없습니다.</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((a, idx) => {
+        const col = getThemeColor(a.theme);
+        const safeLink = safeHttpUrl(a.link_url);
+        const dom = safeLink ? formatDomain(safeLink) : '';
+        return `
+          <tr data-aid="${escapeHtml(a.article_id)}">
+            <td><span class="rank-badge ${idx < 3 ? 'top' : ''}">${idx + 1}</span></td>
+            <td>
+              <div class="article-cell-title">${escapeHtml(a.title)}</div>
+              <div class="article-cell-meta">
+                <span>발행일: ${escapeHtml(a.day_id || '-')}</span>
+                ${safeLink ? `<a class="article-ext-link" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${escapeHtml(dom)} ↗</a>` : ''}
+              </div>
+            </td>
+            <td>
+              <span class="theme-badge-sm"><span class="theme-dot" style="background:${col};"></span>${escapeHtml(a.theme)}</span>
+            </td>
+            <td class="num">${fmtNum(a.impressions)}</td>
+            <td class="num" style="font-weight:800; color:var(--accent);">${fmtNum(a.articleClicks)}</td>
+            <td class="num" style="font-weight:700;">${fmtNum(a.linkClicks)}</td>
+            <td class="num">
+              <div class="ctr-bar-wrap">
+                <span class="ctr-track"><span class="ctr-fill" style="width:${Math.min(100, a.ctr)}%;"></span></span>
+                <span>${a.ctr.toFixed(1)}%</span>
+              </div>
+            </td>
+            <td class="num">${a.linkRate.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('tr[data-aid]').forEach(tr => {
+        tr.addEventListener('click', () => openArticleDetailModal(tr.dataset.aid));
+      });
+    }
+
+    // ---------- Article Detail Modal ----------
+    function openArticleDetailModal(articleId) {
+      const stats = state.lastComputed;
+      if (!stats) return;
+      const art = stats.articlesList.find(a => a.article_id === articleId);
+      if (!art) return;
+
+      document.getElementById('detailModalTitle').textContent = art.title;
+      document.getElementById('detailModalBadges').innerHTML = `
+        <span class="theme-badge-sm"><span class="theme-dot" style="background:${getThemeColor(art.theme)};"></span>${escapeHtml(art.theme)}</span>
+        <span class="date-pill">발행 기준일: ${escapeHtml(art.day_id || '-')}</span>
+        <span class="date-pill">집계 구간: ${escapeHtml(stats.cfg.rangeText)}</span>
+      `;
+      document.getElementById('detailModalStats').innerHTML = `
+        <div class="detail-stat-box"><strong>${fmtNum(art.impressions)}</strong><span>노출 수</span></div>
+        <div class="detail-stat-box"><strong style="color:#10b981;">${fmtNum(art.articleClicks)}</strong><span>기사 클릭 수</span></div>
+        <div class="detail-stat-box"><strong style="color:#f59e0b;">${fmtNum(art.linkClicks)}</strong><span>원문 링크 클릭</span></div>
+        <div class="detail-stat-box"><strong style="color:#8b5cf6;">${art.ctr.toFixed(1)}%</strong><span>CTR (링크 ${art.linkRate.toFixed(1)}%)</span></div>
+      `;
+
+      const safeLink = safeHttpUrl(art.link_url);
+      document.getElementById('detailModalFooterLink').innerHTML = safeLink
+        ? `<a class="icon-btn primary" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer">원문 페이지 열기 ↗</a>`
+        : '';
+
+      document.getElementById('articleDetailModal').classList.add('open');
+
+      const canvas = ensureChartCanvas('detailChartWrap', 'detailChart');
+      if (!canvas) return;
+      destroyChart('detail');
+
+      const labels = stats.bucketList.map(b => b.label);
+      charts.detail = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: '노출 수', data: stats.bucketList.map(b => art.buckets.get(b.key)?.imp || 0), backgroundColor: 'rgba(100,116,139,0.4)', borderRadius: 4 },
+            { label: '기사 클릭', data: stats.bucketList.map(b => art.buckets.get(b.key)?.click || 0), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: '원문 링크 클릭', data: stats.bucketList.map(b => art.buckets.get(b.key)?.link || 0), backgroundColor: '#f59e0b', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', align: 'end', labels: { boxWidth: 10, color: getTickColor(), font: { family: 'Pretendard', size: 11 } } },
+            tooltip: {
+              enabled: false,
+              external: makeExternalTooltipHandler((chart, tt) => {
+                const idx = tt.dataPoints?.[0]?.dataIndex;
+                if (idx === undefined) return '';
+                const b = stats.bucketList[idx];
+                const d = art.buckets.get(b.key) || { imp: 0, click: 0, link: 0 };
+                return `
+                  <div class="tt-title">${escapeHtml(b.fullLabel)}</div>
+                  <div class="tt-row"><span class="tt-label">노출 수</span><span class="tt-val">${fmtNum(d.imp)}</span></div>
+                  <div class="tt-row"><span class="tt-label">기사 클릭</span><span class="tt-val">${fmtNum(d.click)}</span></div>
+                  <div class="tt-row"><span class="tt-label">원문 링크 클릭</span><span class="tt-val">${fmtNum(d.link)}</span></div>
+                `;
+              })
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getTickColor(), maxRotation: 0, autoSkipPadding: 8, font: { family: 'Pretendard', size: 10.5 } } },
+            y: { beginAtZero: true, grid: { color: getGridColor() }, ticks: { color: getTickColor(), precision: 0, font: { family: 'Pretendard', size: 10.5 } } }
+          }
+        }
+      });
+    }
+
+    // ---------- Export (CSV with UTF-8 BOM & JSON) ----------
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
+    }
+
+    function csvCell(v) {
+      const s = String(v ?? '');
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    document.getElementById('exportAggCsvBtn').addEventListener('click', () => {
+      const s = state.lastComputed;
+      if (!s) return;
+      const head = ['기간', '유입량(PV)', '순방문자(UV)', '기사노출수', '기사클릭수', '원문링크클릭수', '테마필터클릭수', 'CTR(%)', '링크전환율(%)'];
+      const rows = s.bucketList.map(b => [
+        b.fullLabel, b.pv, b.uv, b.imp, b.articleClicks, b.linkClicks, b.themeClicks, b.ctr.toFixed(2), b.linkRate.toFixed(2)
+      ].map(csvCell).join(','));
+      triggerDownload(`kkabal_stats_${state.granularity}.csv`, '\uFEFF' + [head.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+    });
+
+    document.getElementById('exportArticlesCsvBtn').addEventListener('click', () => {
+      const s = state.lastComputed;
+      if (!s) return;
+      const head = ['순위', '기사제목', '테마', '발행일', '노출수', '기사클릭수', '원문링크클릭수', 'CTR(%)', '링크전환율(%)', '원문URL'];
+      const sorted = [...s.articlesList].sort((a, b) => b.articleClicks - a.articleClicks);
+      const rows = sorted.map((a, i) => [
+        i + 1, a.title, a.theme, a.day_id, a.impressions, a.articleClicks, a.linkClicks, a.ctr.toFixed(2), a.linkRate.toFixed(2), a.link_url
+      ].map(csvCell).join(','));
+      triggerDownload(`kkabal_articles_ranking.csv`, '\uFEFF' + [head.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+    });
+
+    document.getElementById('exportRawJsonBtn').addEventListener('click', () => {
+      const s = state.lastComputed;
+      if (!s) return;
+      triggerDownload(`kkabal_events_filtered.json`, JSON.stringify(s.periodEvents, null, 2), 'application/json;charset=utf-8;');
+    });
+
+    // ---------- RFC-4180 CSV Parser for File Upload ----------
+    function parseCsv(text) {
+      const clean = text.replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cur += ch; }
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ',') { row.push(cur); cur = ''; }
+          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            if (ch === '\r') i++;
+            row.push(cur);
+            if (row.some(c => c.trim() !== '')) rows.push(row);
+            row = []; cur = '';
+          } else if (ch === '\r') {
+            row.push(cur);
+            if (row.some(c => c.trim() !== '')) rows.push(row);
+            row = []; cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur);
+        if (row.some(c => c.trim() !== '')) rows.push(row);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.trim());
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = r[idx] ?? ''; });
+        return obj;
+      });
+    }
+
+    // ---------- Settings Modal Logic ----------
+    function syncTrackerSnippet() {
+      const gasUrl = document.getElementById('inputGasUrl').value.trim() || state.config.gasEndpointUrl;
+      const supaUrl = document.getElementById('inputSupaUrl').value.trim() || state.config.supabaseUrl;
+      const supaKey = document.getElementById('inputSupaKey').value.trim() || state.config.supabaseAnonKey;
+      const prov = state.modalProvider === 'supabase' ? 'supabase' : (state.modalProvider === 'gas' ? 'gas' : 'local');
+      document.getElementById('codeTrackerSnippet').textContent = `<!-- 까발뉴스 클릭/유입 수집 스크립트 (index_with_tracker.html에 이미 반영되어 있습니다) -->
+<script>
+window.KABAL_TRACKER_CONFIG = {
+  provider: '${prov}', // 'gas' | 'supabase' | 'local'
+  gasEndpointUrl: '${gasUrl}',
+  supabaseUrl: '${supaUrl}',
+  supabaseAnonKey: '${supaKey}',
+  supabaseTable: '${state.config.supabaseTable || 'kabal_events'}'
+};
 <script>
 (() => {
   const TRACKER_CONFIG = {
@@ -185,3 +4608,5 @@
   }
 })();
 </script>
+</body>
+</html>
