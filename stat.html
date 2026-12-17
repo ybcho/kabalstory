@@ -1,0 +1,187 @@
+<script>
+(() => {
+  const TRACKER_CONFIG = {
+    provider: 'gas', // 'gas' | 'supabase' | 'local'
+    gasEndpointUrl: '', // Apps Script Web App URL
+    supabaseUrl: '',    // 예: https://xxxx.supabase.co
+    supabaseAnonKey: '',
+    supabaseTable: 'kabal_events'
+  };
+  const LOCAL_KEY = 'kabal_local_events_v1';
+
+  const getId = (storage, key, prefix) => {
+    try {
+      let id = storage.getItem(key);
+      if (!id) {
+        id = prefix + '_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        storage.setItem(key, id);
+      }
+      return id;
+    } catch { return prefix + '_anon'; }
+  };
+
+  const visitor_id = getId(localStorage, 'kabal_visitor_id', 'v');
+  const session_id = getId(sessionStorage, 'kabal_session_id', 's');
+  const utm_source = new URLSearchParams(location.search).get('utm_source') || '';
+  const device = window.innerWidth <= 639 ? 'mobile' : (window.innerWidth <= 1023 ? 'tablet' : 'desktop');
+  const seenImpressions = new Set();
+
+  function cleanTheme(raw) {
+    return (raw || '').replace(/^NEW\s*·\s*/i, '').trim();
+  }
+
+  function currentDayId() {
+    return document.querySelector('.folder-tab.active')?.dataset.day || '';
+  }
+
+  function currentViewMode() {
+    return document.querySelector('.view-btn.active')?.dataset.view || 'slideshow';
+  }
+
+  function sendEvent(event_type, extra = {}) {
+    const payload = {
+      ts: new Date().toISOString(),
+      event_type,
+      session_id,
+      visitor_id,
+      referrer: document.referrer || '',
+      utm_source,
+      day_id: currentDayId(),
+      article_id: '',
+      article_title: '',
+      theme: '',
+      link_url: '',
+      view_mode: currentViewMode(),
+      device,
+      ...extra
+    };
+
+    try {
+      const list = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+      list.push(payload);
+      if (list.length > 2000) list.splice(0, list.length - 2000);
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
+    } catch {}
+
+    if (TRACKER_CONFIG.provider === 'gas' && TRACKER_CONFIG.gasEndpointUrl) {
+      fetch(TRACKER_CONFIG.gasEndpointUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    } else if (TRACKER_CONFIG.provider === 'supabase' && TRACKER_CONFIG.supabaseUrl && TRACKER_CONFIG.supabaseAnonKey) {
+      const base = TRACKER_CONFIG.supabaseUrl.replace(/\/+$/, '');
+      fetch(`${base}/rest/v1/${encodeURIComponent(TRACKER_CONFIG.supabaseTable)}`, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: TRACKER_CONFIG.supabaseAnonKey,
+          Authorization: `Bearer ${TRACKER_CONFIG.supabaseAnonKey}`,
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+  }
+
+  function activeSlideMeta() {
+    const card = document.getElementById('activeSlideCard');
+    if (!card) return null;
+    const title = card.querySelector('.slide-headline')?.textContent?.trim() || '';
+    if (!title) return null;
+    const theme = cleanTheme(card.querySelector('.theme-badge')?.textContent);
+    const link = card.querySelector('.slide-cta-btn')?.getAttribute('href') || '';
+    return { article_id: `${currentDayId()}:${title.slice(0, 32)}`, article_title: title, theme, link_url: link };
+  }
+
+  function trackCurrentSlide(type) {
+    const meta = activeSlideMeta();
+    if (!meta) return;
+    if (type === 'impression') {
+      const key = `${meta.article_id}`;
+      if (seenImpressions.has(key)) return;
+      seenImpressions.add(key);
+    }
+    sendEvent(type, meta);
+  }
+
+  // 1) 유입량(PV)
+  sendEvent('pageview');
+
+  // 2) 클릭 이벤트 위임
+  document.addEventListener('click', (e) => {
+    const themePill = e.target.closest('.theme-pill');
+    if (themePill && themePill.dataset.theme && themePill.dataset.theme !== 'ALL') {
+      return sendEvent('theme_click', { theme: themePill.dataset.theme });
+    }
+
+    const slideCta = e.target.closest('.slide-cta-btn');
+    if (slideCta) {
+      const meta = activeSlideMeta() || {};
+      return sendEvent('link_click', { ...meta, link_url: slideCta.getAttribute('href') || meta.link_url || '' });
+    }
+
+    const miniLink = e.target.closest('.source-link-mini');
+    if (miniLink) {
+      const card = miniLink.closest('.topic-card');
+      const title = card?.querySelector('.card-title')?.textContent?.trim() || '';
+      const theme = cleanTheme(card?.querySelector('.theme-badge')?.textContent);
+      return sendEvent('link_click', {
+        article_id: `${currentDayId()}:${title.slice(0, 32)}`,
+        article_title: title,
+        theme,
+        link_url: miniLink.getAttribute('href') || ''
+      });
+    }
+
+    const topicCard = e.target.closest('.topic-card');
+    if (topicCard) {
+      const title = topicCard.querySelector('.card-title')?.textContent?.trim() || '';
+      const theme = cleanTheme(topicCard.querySelector('.theme-badge')?.textContent);
+      const link = topicCard.querySelector('.source-link-mini')?.getAttribute('href') || '';
+      return sendEvent('article_click', {
+        article_id: `${currentDayId()}:${title.slice(0, 32)}`,
+        article_title: title,
+        theme,
+        link_url: link
+      });
+    }
+
+    if (e.target.closest('.filmstrip-item, #sidePrevBtn, #sideNextBtn, #footerPrevBtn, #footerNextBtn')) {
+      setTimeout(() => trackCurrentSlide('article_click'), 40);
+    }
+  });
+
+  // 3) 슬라이드·카드 노출(Impression) 감지
+  const contentArea = document.getElementById('contentArea');
+  if (contentArea) {
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (!en.isIntersecting) return;
+            const title = en.target.querySelector('.card-title')?.textContent?.trim() || '';
+            if (!title) return;
+            const id = `${currentDayId()}:${title.slice(0, 32)}`;
+            if (seenImpressions.has(id)) return;
+            seenImpressions.add(id);
+            sendEvent('impression', {
+              article_id: id,
+              article_title: title,
+              theme: cleanTheme(en.target.querySelector('.theme-badge')?.textContent),
+              link_url: en.target.querySelector('.source-link-mini')?.getAttribute('href') || ''
+            });
+          });
+        }, { threshold: 0.4 })
+      : null;
+
+    const mo = new MutationObserver(() => {
+      trackCurrentSlide('impression');
+      if (io) contentArea.querySelectorAll('.topic-card').forEach(c => io.observe(c));
+    });
+    mo.observe(contentArea, { childList: true, subtree: false });
+  }
+})();
+</script>
