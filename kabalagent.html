@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kabalgent · 오늘까발스 자동 발행 에이전트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f8;
+      --border: #e2e6ef;
+      --text: #181c26;
+      --text-muted: #5d667a;
+      --accent: #ff5f45;
+      --accent-hover: #e84e35;
+      --blue: #0078cb;
+      --green: #12805c;
+      --green-bg: #e6f6ef;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #c81e1e;
+      --red-bg: #fde8e8;
+      --shadow: 0 8px 28px rgba(17, 24, 39, 0.06);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1219;
+      --surface: #171c27;
+      --surface-alt: #1f2635;
+      --border: #2a3347;
+      --text: #eef1f8;
+      --text-muted: #98a3b8;
+      --green-bg: rgba(18, 128, 92, 0.18);
+      --amber-bg: rgba(217, 119, 6, 0.18);
+      --red-bg: rgba(220, 38, 38, 0.2);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #ff5f45, #ff8566);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill.ok { background: var(--green-bg); color: var(--green); border-color: transparent; }
+    .pill.warn { background: var(--amber-bg); color: var(--amber); border-color: transparent; }
+    .pill.err { background: var(--red-bg); color: var(--red); border-color: transparent; }
+
+    .container {
+      max-width: 1120px;
+      margin: 28px auto 64px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 840px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .muted { color: var(--text-muted); font-size: 13.5px; margin: 4px 0 12px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input[type="text"], input[type="password"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+    textarea {
+      min-height: 240px;
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .field { margin-bottom: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row > .grow { flex: 1 1 200px; }
+
+    button, .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s;
+      text-decoration: none;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover:not(:disabled) { background: #0066ad; text-decoration: none; }
+
+    .btn-ghost {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--text-muted); text-decoration: none; }
+
+    .btn-danger { background: var(--red-bg); color: var(--red); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
+
+    .cta-panel {
+      background: linear-gradient(135deg, rgba(255,95,69,0.09), rgba(0,120,203,0.08));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .cta-main-btn {
+      padding: 16px 28px;
+      font-size: 16px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(255, 95, 69, 0.25);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 18px 0 14px;
+    }
+    @media (max-width: 720px) {
+      .stepper { grid-template-columns: 1fr; }
+    }
+
+    .step-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-item.active { border-color: var(--blue); color: var(--blue); font-weight: 700; }
+    .step-item.done { background: var(--green-bg); border-color: transparent; color: var(--green); font-weight: 700; }
+    .step-item.fail { background: var(--red-bg); border-color: transparent; color: var(--red); font-weight: 700; }
+
+    .log-box {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 12.5px;
+      padding: 14px;
+      border-radius: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    .gh-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      margin-top: 12px;
+    }
+    .gh-profile img { width: 38px; height: 38px; border-radius: 50%; }
+
+    .preview-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      max-height: 460px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+    .preview-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-right: 6px;
+      background: var(--surface-alt);
+      color: var(--blue);
+    }
+    .tag.new { background: var(--amber-bg); color: var(--amber); }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    details {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--text-muted); font-weight: 600; }
+
+    .hidden { display: none !important; }
+    .notice {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>🤖 Kabalgent</span>
+        <span class="brand-badge">오늘까발스 에이전트</span>
+      </div>
+      <div class="header-actions">
+        <span id="countdownPill" class="pill">⏰ 다음 06:00 자동실행 계산 중...</span>
+        <span id="ghBadge" class="pill warn">GitHub 미연결</span>
+        <a class="btn-link btn-ghost btn-sm" href="./index.html">📰 까발뉴스 아카이브</a>
+        <button id="themeToggle" class="btn-ghost btn-sm" type="button" aria-label="테마 전환">🌙 다크</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 상단 2열 설정 -->
+    <section class="grid-2">
+      <!-- 1. GitHub 온라인 권한 연결 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="step-num">1</span>GitHub 온라인 권한 연결</h2>
+          <span class="pill" style="font-size:11.5px;">저장소: ybcho/kabalstory</span>
+        </div>
+        <p class="muted">
+          <code>days/</code> 폴더 자동 저장과 <code>index.html</code> 알람 등록, GitHub Actions 원격 실행을 위해
+          아래 버튼으로 권한이 미리 채워진 Fine-grained 토큰을 온라인에서 1회 발급받아 연결하세요.
+        </p>
+
+        <div class="row" style="margin-bottom: 14px;">
+          <a id="ghAuthLink" class="btn-link btn-blue" target="_blank" rel="noopener noreferrer"
+             href="https://github.com/settings/personal-access-tokens/new?name=kabalgent-ybcho&target_name=ybcho&expires_in=90&contents=write&actions=write&description=Kabalgent+auto+save+days+md+and+trigger+6AM+workflow">
+            🔑 GitHub 권한 부여 페이지 열기
+          </a>
+          <span style="font-size:12px; color:var(--text-muted);">
+            ※ <strong>kabalstory</strong> 저장소 선택 → Generate token
+          </span>
+        </div>
+
+        <div class="grid-2" style="gap: 10px; margin-bottom: 12px;">
+          <div>
+            <label for="ghOwner">Owner</label>
+            <input id="ghOwner" type="text" value="ybcho" />
+          </div>
+          <div>
+            <label for="ghRepo">Repository</label>
+            <input id="ghRepo" type="text" value="kabalstory" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ghToken">GitHub Personal Access Token (<code>contents:write</code>, <code>actions:write</code>)</label>
+          <div class="row">
+            <input id="ghToken" class="grow" type="password" placeholder="github_pat_... 또는 ghp_..." autocomplete="off" />
+            <button id="btnConnectGh" class="btn-primary" type="button">연결 및 검증</button>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content: space-between;">
+          <label class="check-inline">
+            <input id="saveGhToken" type="checkbox" checked />
+            이 브라우저에 토큰 기억 (공용 PC에서는 해제)
+          </label>
+          <button id="btnDisconnectGh" class="btn-danger btn-sm hidden" type="button">연결 해제</button>
+        </div>
+
+        <div id="ghProfileBox" class="gh-profile hidden"></div>
+
+        <details>
+          <summary>고급: Cloudflare Worker OAuth 프록시로 로그인 (선택)</summary>
+          <div class="field" style="margin-top:10px;">
+            <label for="oauthProxyUrl">OAuth 시작 엔드포인트 URL</label>
+            <div class="row">
+              <input id="oauthProxyUrl" class="grow" type="url" placeholder="https://your-oauth-worker.workers.dev/login" />
+              <button id="btnOAuthLogin" class="btn-ghost btn-sm" type="button">OAuth 이동</button>
+            </div>
+            <p class="muted" style="margin-top:6px;">
+              프록시 콜백이 <code>kabalgent.html#token=ACCESS_TOKEN</code> 형식으로 돌려보내면 자동으로 토큰을 인식해 연결합니다.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- 2. 실행 엔진 설정 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="step-num">2</span>오늘까발스 실행 엔진 설정</h2>
+          <span id="todayPill" class="pill">KST 날짜 계산 중</span>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" type="button" data-mode="browser">🌐 브라우저 직접 생성</button>
+          <button class="tab-btn" type="button" data-mode="actions">☁️ GitHub Actions 원격 실행 (권장)</button>
+          <button class="tab-btn" type="button" data-mode="manual">📋 마크다운 직접 붙여넣기</button>
+        </div>
+
+        <!-- Mode: Browser -->
+        <div id="panelBrowser">
+          <div class="notice">
+            브라우저 직접 호출 시 API 키가 로컬에만 저장됩니다. 보안과 안정성을 위해 상시 운영은 <strong>GitHub Actions 원격 실행(GitHub Secret에 키 보관)</strong> 모드를 권장합니다.
+          </div>
+          <div class="field">
+            <label for="geminiKey">Gemini API Key (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio 발급</a>)</label>
+            <input id="geminiKey" type="password" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <div class="grid-2" style="gap: 10px;">
+            <div>
+              <label for="geminiModel">모델 ID (Google Search 그라운딩 지원)</label>
+              <select id="geminiModel">
+                <option value="gemini-3.8-flash">gemini-3.8-flash (기본·권장)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (빠름·경량)</option>
+                <option value="gemini-4-argon">gemini-4-argon (고품질)</option>
+                <option value="custom">직접 입력...</option>
+              </select>
+            </div>
+            <div id="customModelWrap" class="hidden">
+              <label for="customModel">커스텀 모델 ID</label>
+              <input id="customModel" type="text" placeholder="예: gemini-3.8-flash" />
+            </div>
+            <div>
+              <label for="ghBranch">저장 브랜치</label>
+              <input id="ghBranch" type="text" value="main" />
+            </div>
+          </div>
+          <label class="check-inline" style="margin-top:8px;">
+            <input id="saveGeminiKey" type="checkbox" />
+            이 브라우저에 Gemini API 키 임시 저장
+          </label>
+        </div>
+
+        <!-- Mode: Actions -->
+        <div id="panelActions" class="hidden">
+          <p class="muted">
+            브라우저에 Gemini API 키를 넣지 않고, GitHub 저장소 <strong>Secrets(<code>GEMINI_API_KEY</code>)</strong>를 이용해
+            클라우드에서 안전하게 오늘까발스를 생성·커밋·알람 발송합니다. 매일 오전 6시 자동 실행되는 워크플로우와 동일한 파이프라인입니다.
+          </p>
+          <div class="field">
+            <label for="workflowFile">워크플로우 파일명</label>
+            <input id="workflowFile" type="text" value="daily-kabalgent.yml" />
+          </div>
+          <div class="row">
+            <a class="btn-link btn-ghost btn-sm" target="_blank" rel="noopener"
+               href="https://github.com/ybcho/kabalstory/settings/secrets/actions">
+              ⚙️ GitHub Secrets 설정 열기
+            </a>
+            <a class="btn-link btn-ghost btn-sm" target="_blank" rel="noopener"
+               href="https://github.com/ybcho/kabalstory/actions">
+              📊 Actions 로그 보기
+            </a>
+          </div>
+        </div>
+
+        <!-- Mode: Manual -->
+        <div id="panelManual" class="hidden">
+          <p class="muted">
+            Gemini 채팅 등에서 생성한 <code>오늘까발스</code> 마크다운을 아래에 붙여넣고 실행 버튼을 누르면,
+            <code>days/YYYY-MM-DD.md</code> 자동 저장 및 <code>index.html</code> 알람 등록까지 한 번에 처리합니다.
+          </p>
+          <textarea id="manualMd" placeholder="---&#10;day: 2026년 12월 19일&#10;date: 2026-12-19&#10;summary: &quot;안녕하세요 까발스 여러분, ...&quot;&#10;---&#10;&#10;## 1. [AI·에이전트] ..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 원클릭 실행 카드 -->
+    <section class="cta-panel">
+      <div>
+        <h2 style="margin:0 0 6px; font-size:21px; font-weight:800;">
+          오늘까발스 실행 → <code>days/</code> 자동 저장 &amp; 알람 울리기
+        </h2>
+        <div class="row" style="gap:16px;">
+          <label class="check-inline">
+            <input id="chkDedup" type="checkbox" checked />
+            기존 <code>days/</code> 최근 7개 파일과 중복 주제 제외
+          </label>
+          <label class="check-inline">
+            <input id="chkAlarm" type="checkbox" checked />
+            저장 완료 후 <code>index.html</code> 알람 등록
+          </label>
+        </div>
+      </div>
+      <button id="btnRunNow" class="btn-primary cta-main-btn" type="button">
+        🚀 오늘까발스 생성 &amp; 자동 저장
+      </button>
+    </section>
+
+    <!-- 진행 단계 & 로그 -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><span class="step-num">3</span>실행 진행 상태 &amp; 콘솔 로그</h2>
+        <button id="btnClearLog" class="btn-ghost btn-sm" type="button">로그 지우기</button>
+      </div>
+      <div class="stepper">
+        <div id="st1" class="step-item">① 기존 아카이브 확인</div>
+        <div id="st2" class="step-item">② 20개 바이럴 주제 생성</div>
+        <div id="st3" class="step-item">③ 링크·포맷 검증</div>
+        <div id="st4" class="step-item">④ days/ 자동 커밋</div>
+        <div id="st5" class="step-item">⑤ index.html 알람 발송</div>
+      </div>
+      <div id="logBox" class="log-box">[대기] GitHub 권한 연결 후 실행 버튼을 눌러주세요.</div>
+    </section>
+
+    <!-- 4. 생성 결과 미리보기 -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><span class="step-num">4</span>생성 결과 &amp; 블로그 발행 도구</h2>
+        <div class="row">
+          <span id="savedFilePill" class="pill hidden"></span>
+          <button id="btnDownloadMd" class="btn-ghost btn-sm" type="button" disabled>💾 .md 다운로드</button>
+          <button id="btnCopyBlog" class="btn-ghost btn-sm" type="button" disabled>📋 블로그 요약 복사</button>
+          <button id="btnRetryPush" class="btn-blue btn-sm hidden" type="button">☁️ GitHub 재업로드</button>
+          <a id="archiveOpenLink" class="btn-link btn-primary btn-sm hidden" href="./index.html" target="_blank" rel="noopener">📰 아카이브 열기</a>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" type="button" data-preview="rendered">카드 미리보기</button>
+        <button class="tab-btn" type="button" data-preview="raw">마크다운 원문</button>
+        <button class="tab-btn" type="button" data-preview="grounding">검색 그라운딩 출처</button>
+      </div>
+
+      <div id="previewRendered" class="preview-box">
+        <p class="muted">아직 생성된 콘텐츠가 없습니다.</p>
+      </div>
+      <div id="previewRaw" class="hidden">
+        <textarea id="rawOutput" readonly placeholder="생성된 마크다운 원문이 여기에 표시됩니다."></textarea>
+      </div>
+      <div id="previewGrounding" class="preview-box hidden">
+        <p class="muted">Google Search 그라운딩으로 확인된 실제 출처 URL 목록이 표시됩니다.</p>
+      </div>
+    </section>
+
+    <!-- 5. 매일 오전 6시 자동 실행 현황 -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><span class="step-num">5</span>매일 오전 6시(KST) 자동 실행 이력</h2>
+        <button id="btnRefreshRuns" class="btn-ghost btn-sm" type="button">🔄 이력 새로고침</button>
+      </div>
+      <p class="muted">
+        GitHub Actions(<code>.github/workflows/daily-kabalgent.yml</code>)가 매일 <strong>06:00 KST (UTC 21:00)</strong>에 실행되어
+        PC를 꺼두어도 자동 저장 및 알람을 울립니다.
+      </p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>실행 번호</th>
+              <th>상태</th>
+              <th>트리거</th>
+              <th>시작 시각 (KST)</th>
+              <th>링크</th>
+            </tr>
+          </thead>
+          <tbody id="runsTableBody">
+            <tr><td colspan="5" class="muted">GitHub 연결 후 새로고침을 누르면 최근 워크플로우 실행 이력이 표시됩니다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const LS_THEME = 'kabal_theme';
+      const LS_GH_TOKEN = 'kabal_gh_token';
+      const LS_GEMINI_KEY = 'kabal_gemini_key';
+      const LS_OWNER = 'kabal_gh_owner';
+      const LS_REPO = 'kabal_gh_repo';
+      const LS_BRANCH = 'kabal_gh_branch';
+      const LS_LOCAL_ALARMS = 'kabal_local_alarms';
+      const CHANNEL_NAME = 'kabalstory_alarm';
+
+      const $ = (id) => document.getElementById(id);
+
+      let currentMode = 'browser';
+      let lastGeneratedMd = '';
+      let lastFilename = '';
+      let lastDateStr = '';
+      let lastDayKor = '';
+      let lastGroundingChunks = [];
+      let ghConnectedUser = null;
+      const alarmChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+      /* ---------- 테마 ---------- */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem(LS_THEME, theme);
+        $('themeToggle').textContent = theme === 'dark' ? '☀️ 라이트' : '🌙 다크';
+      }
+      applyTheme(localStorage.getItem(LS_THEME) || 'light');
+      $('themeToggle').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      /* ---------- KST 날짜 유틸 ---------- */
+      function getKstDateInfo(date = new Date()) {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Seoul',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).formatToParts(date);
+        const map = {};
+        for (const p of parts) map[p.type] = p.value;
+        const isoDate = `${map.year}-${map.month}-${map.day}`;
+        const korDate = `${map.year}년 ${map.month}월 ${map.day}일`;
+        const isoTimestamp = `${isoDate}T${map.hour}:${map.minute}:${map.second}+09:00`;
+        return { ...map, isoDate, korDate, isoTimestamp };
+      }
+
+      function updateClockAndCountdown() {
+        const now = new Date();
+        const kst = getKstDateInfo(now);
+        $('todayPill').textContent = `오늘(KST): ${kst.korDate}`;
+
+        // 다음 KST 06:00 계산 (UTC 21:00)
+        const target = new Date(now);
+        const kstNowHour = Number(kst.hour);
+        const utcTarget = Date.UTC(
+          Number(kst.year),
+          Number(kst.month) - 1,
+          Number(kst.day) + (kstNowHour >= 6 ? 1 : 0),
+          6 - 9, 0, 0
+        );
+        const diffMs = Math.max(0, utcTarget - now.getTime());
+        const hrs = Math.floor(diffMs / 3600000);
+        const mins = Math.floor((diffMs % 3600000) / 60000);
+        const secs = Math.floor((diffMs % 60000) / 1000);
+        $('countdownPill').textContent = `⏰ 다음 06:00 자동실행까지 ${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+      }
+      updateClockAndCountdown();
+      setInterval(updateClockAndCountdown, 1000);
+
+      /* ---------- UTF-8 안전 Base64 ---------- */
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function base64ToUtf8(b64) {
+        const clean = (b64 || '').replace(/\s/g, '');
+        const binary = atob(clean);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function safeUrl(url) {
+        try {
+          const u = new URL(url);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#';
+        } catch {
+          return '#';
+        }
+      }
+
+      /* ---------- 로그 & 스텝 ---------- */
+      function log(msg, level = 'INFO') {
+        const ts = new Intl.DateTimeFormat('ko-KR', {
+          timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).format(new Date());
+        const prefix = level === 'ERR' ? '❌' : level === 'WARN' ? '⚠️' : level === 'OK' ? '✅' : 'ℹ️';
+        $('logBox').textContent += `\n[${ts}] ${prefix} ${msg}`;
+        $('logBox').scrollTop = $('logBox').scrollHeight;
+      }
+
+      function setStep(num, state) {
+        const el = $(`st${num}`);
+        el.className = 'step-item' + (state ? ` ${state}` : '');
+      }
+      function resetSteps() {
+        for (let i = 1; i <= 5; i++) setStep(i, '');
+      }
+
+      $('btnClearLog').addEventListener('click', () => {
+        $('logBox').textContent = '[대기] 로그가 초기화되었습니다.';
+      });
+
+      /* ---------- 저장값 복원 & OAuth Hash 처리 ---------- */
+      $('ghOwner').value = localStorage.getItem(LS_OWNER) || 'ybcho';
+      $('ghRepo').value = localStorage.getItem(LS_REPO) || 'kabalstory';
+      $('ghBranch').value = localStorage.getItem(LS_BRANCH) || 'main';
+
+      function updateAuthLink() {
+        const owner = $('ghOwner').value.trim() || 'ybcho';
+        const repo = $('ghRepo').value.trim() || 'kabalstory';
+        const desc = encodeURIComponent(`Kabalgent auto-save to ${owner}/${repo} days/ and trigger 6AM workflow`);
+        $('ghAuthLink').href = `https://github.com/settings/personal-access-tokens/new?name=kabalgent-${encodeURIComponent(owner)}&target_name=${encodeURIComponent(owner)}&expires_in=90&contents=write&actions=write&description=${desc}`;
+      }
+      $('ghOwner').addEventListener('input', updateAuthLink);
+      $('ghRepo').addEventListener('input', updateAuthLink);
+      updateAuthLink();
+
+      // OAuth 프록시 콜백 (#token=...) 지원
+      if (window.location.hash.includes('token=')) {
+        const hp = new URLSearchParams(window.location.hash.slice(1));
+        const tk = hp.get('token');
+        if (tk) {
+          $('ghToken').value = tk;
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          log('OAuth 콜백에서 GitHub 토큰을 수신했습니다. 자동 검증을 진행합니다.');
+        }
+      } else {
+        const savedGh = localStorage.getItem(LS_GH_TOKEN);
+        if (savedGh) $('ghToken').value = savedGh;
+      }
+
+      const savedGem = localStorage.getItem(LS_GEMINI_KEY);
+      if (savedGem) {
+        $('geminiKey').value = savedGem;
+        $('saveGeminiKey').checked = true;
+      }
+
+      $('geminiModel').addEventListener('change', () => {
+        $('customModelWrap').classList.toggle('hidden', $('geminiModel').value !== 'custom');
+      });
+
+      /* ---------- 탭 전환 ---------- */
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-mode]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMode = btn.dataset.mode;
+          $('panelBrowser').classList.toggle('hidden', currentMode !== 'browser');
+          $('panelActions').classList.toggle('hidden', currentMode !== 'actions');
+          $('panelManual').classList.toggle('hidden', currentMode !== 'manual');
+
+          $('btnRunNow').textContent =
+            currentMode === 'actions'
+              ? '☁️ GitHub Actions 원격 실행'
+              : currentMode === 'manual'
+              ? '📤 붙여넣은 .md 저장 & 알람 발송'
+              : '🚀 오늘까발스 생성 & 자동 저장';
+        });
+      });
+
+      document.querySelectorAll('[data-preview]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-preview]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const t = btn.dataset.preview;
+          $('previewRendered').classList.toggle('hidden', t !== 'rendered');
+          $('previewRaw').classList.toggle('hidden', t !== 'raw');
+          $('previewGrounding').classList.toggle('hidden', t !== 'grounding');
+        });
+      });
+
+      /* ---------- GitHub API 헬퍼 ---------- */
+      function getGhConfig() {
+        return {
+          owner: $('ghOwner').value.trim(),
+          repo: $('ghRepo').value.trim(),
+          branch: $('ghBranch').value.trim() || 'main',
+          token: $('ghToken').value.trim()
+        };
+      }
+
+      async function ghFetch(path, options = {}) {
+        const { token } = getGhConfig();
+        const headers = {
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(options.headers || {})
+        };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        return fetch(`https://api.github.com${path}`, { ...options, headers });
+      }
+
+      async function connectGitHub() {
+        const { owner, repo, branch, token } = getGhConfig();
+        if (!token) {
+          log('GitHub 토큰을 먼저 입력해주세요.', 'WARN');
+          return false;
+        }
+        try {
+          const [uRes, rRes] = await Promise.all([
+            ghFetch('/user'),
+            ghFetch(`/repos/${owner}/${repo}`)
+          ]);
+          if (!uRes.ok) throw new Error(`GitHub 사용자 인증 실패 (HTTP ${uRes.status})`);
+          if (!rRes.ok) throw new Error(`저장소(${owner}/${repo}) 접근 실패 (HTTP ${rRes.status})`);
+
+          const user = await uRes.json();
+          const repoInfo = await rRes.json();
+          const canPush = Boolean(repoInfo.permissions && repoInfo.permissions.push);
+
+          ghConnectedUser = user;
+          if ($('saveGhToken').checked) {
+            localStorage.setItem(LS_GH_TOKEN, token);
+          } else {
+            localStorage.removeItem(LS_GH_TOKEN);
+          }
+          localStorage.setItem(LS_OWNER, owner);
+          localStorage.setItem(LS_REPO, repo);
+          localStorage.setItem(LS_BRANCH, branch);
+
+          $('ghBadge').className = canPush ? 'pill ok' : 'pill warn';
+          $('ghBadge').textContent = canPush ? `GitHub 연결됨 (${user.login})` : `읽기 전용 (${user.login})`;
+          $('ghProfileBox').classList.remove('hidden');
+          $('ghProfileBox').innerHTML = `
+            <img src="${safeUrl(user.avatar_url)}" alt="${escapeHtml(user.login)}" />
+            <div>
+              <div style="font-weight:700;">@${escapeHtml(user.login)} · ${escapeHtml(owner)}/${escapeHtml(repo)}</div>
+              <div style="font-size:12.5px; color:var(--text-muted);">
+                권한 상태: ${canPush ? '✅ Push(쓰기) 가능' : '⚠️ 쓰기 권한 없음 (contents: write 필요)'} · 기본 브랜치: ${escapeHtml(repoInfo.default_branch)}
+              </div>
+            </div>
+          `;
+          $('btnDisconnectGh').classList.remove('hidden');
+          log(`GitHub 연결 성공: @${user.login} → ${owner}/${repo} (push=${canPush})`, 'OK');
+          fetchWorkflowRuns();
+          return canPush;
+        } catch (err) {
+          $('ghBadge').className = 'pill err';
+          $('ghBadge').textContent = 'GitHub 연결 실패';
+          log(err.message, 'ERR');
+          return false;
+        }
+      }
+
+      $('btnConnectGh').addEventListener('click', connectGitHub);
+      $('btnDisconnectGh').addEventListener('click', () => {
+        localStorage.removeItem(LS_GH_TOKEN);
+        $('ghToken').value = '';
+        ghConnectedUser = null;
+        $('ghProfileBox').classList.add('hidden');
+        $('btnDisconnectGh').classList.add('hidden');
+        $('ghBadge').className = 'pill warn';
+        $('ghBadge').textContent = 'GitHub 미연결';
+        log('저장된 GitHub 토큰을 삭제하고 연결을 해제했습니다.');
+      });
+
+      $('btnOAuthLogin').addEventListener('click', () => {
+        const proxy = $('oauthProxyUrl').value.trim();
+        if (!proxy) return log('OAuth 프록시 URL을 입력하세요.', 'WARN');
+        const returnUrl = encodeURIComponent(window.location.origin + window.location.pathname);
+        window.location.href = `${proxy}${proxy.includes('?') ? '&' : '?'}redirect=${returnUrl}`;
+      });
+
+      // 토큰 자동 복원 시 연결 시도
+      if ($('ghToken').value.trim()) connectGitHub();
+
+      /* ---------- 기존 days/ 목록 조회 및 중복 방지 ---------- */
+      async function fetchExistingDaysInfo(todayIso) {
+        const { owner, repo, branch } = getGhConfig();
+        const res = await ghFetch(`/repos/${owner}/${repo}/contents/days?ref=${encodeURIComponent(branch)}`);
+        if (res.status === 404) {
+          log('days/ 폴더가 아직 없어 최초 생성 모드로 진행합니다.');
+          return { filenames: [], targetFilename: `${todayIso}.md`, prevTitles: [], prevUrls: [] };
+        }
+        if (!res.ok) throw new Error(`days/ 조회 실패 (HTTP ${res.status})`);
+        const items = await res.json();
+        const mdFiles = Array.isArray(items)
+          ? items.filter((it) => it.type === 'file' && it.name.endsWith('.md')).map((it) => it.name).sort().reverse()
+          : [];
+
+        // 같은 날 충돌 방지 파일명 결정
+        let candidate = `${todayIso}.md`;
+        let seq = 2;
+        while (mdFiles.includes(candidate)) {
+          candidate = `${todayIso}-${seq}.md`;
+          seq++;
+        }
+
+        const prevTitles = [];
+        const prevUrls = [];
+        if ($('chkDedup').checked) {
+          const targets = mdFiles.slice(0, 7);
+          for (const fname of targets) {
+            try {
+              const fRes = await ghFetch(`/repos/${owner}/${repo}/contents/days/${encodeURIComponent(fname)}?ref=${encodeURIComponent(branch)}`);
+              if (!fRes.ok) continue;
+              const fData = await fRes.json();
+              const text = base64ToUtf8(fData.content || '');
+              const titleMatches = text.matchAll(/^##\s+\d+\.\s+(?:\[[^\]]+\]\s*)?(.+)$/gm);
+              for (const m of titleMatches) prevTitles.push(m[1].trim());
+              const urlMatches = text.matchAll(/^-\s+\*\*링크\*\*:\s*(https?:\/\/\S+)/gm);
+              for (const m of urlMatches) prevUrls.push(m[1].trim());
+            } catch (_) { /* skip */ }
+          }
+        }
+        return { filenames: mdFiles, targetFilename: candidate, prevTitles, prevUrls };
+      }
+
+      /* ---------- Gemini 호출 (Google Search 그라운딩) ---------- */
+      function buildPrompt(kstInfo, prevTitles, prevUrls) {
+        const dedupBlock = prevTitles.length
+          ? `\n[중복 절대 제외 목록 — 아래 기존 아카이브 제목·링크와 같거나 유사한 이슈는 제외]\n` +
+            prevTitles.slice(0, 140).map((t) => `- ${t}`).join('\n') +
+            (prevUrls.length ? `\n[기존 사용 URL 일부]\n${prevUrls.slice(0, 100).join('\n')}` : '')
+          : '';
+
+        return `당신은 '오늘 까발스(까발뉴스)' 전문 IT·AI·Tech 큐레이터 에이전트입니다.
+오늘 날짜(한국 KST): ${kstInfo.korDate} (${kstInfo.isoDate})
+
+반드시 Google Search 도구를 사용해 최근 24~48시간(어제와 오늘) 전 세계 및 국내에서 실제로 폭발적 바이럴·토론을 일으킨 IT, AI, Tech 주제를 조사·검증하고, 아래 마크다운 포맷으로 정확히 20개를 작성하세요.
+
+[주제 선정 기준]
+1. GeekNews(news.hada.io), Hacker News, Reddit, X, GitHub, Product Hunt 및 국내 IT 커뮤니티에서 실제 높은 반응/토론(예: 업보트/좋아요/댓글 수치)이 확인된 이슈 우선. 단순 언론 보도자료 지양.
+2. 기술적 유용성 & Pain Point 해결 아이디어.
+3. 창의적 발명·특허·기발한 아이디어 상품·가젯.
+4. 주가·시장 파급력이 있는 기업 비하인드/화제.
+5. 정치적·종교적·이념적 논쟁 주제는 철저히 제외.
+${dedupBlock}
+
+[테마 분류]
+- 기본 고정 테마: AI·에이전트, 발명·특허·가젯, Geek, 주가·기업비하인드, SNS트렌드
+- 새로운 영역이면 [신규: 테마명] 형식 사용
+
+[링크 엄격 규칙 — 반드시 준수]
+- URL을 절대 추측·조합하지 말고 Google Search 결과로 실제 확인된 개별 상세 URL(Deep Link)만 기입.
+- 메인/홈페이지/목록 URL 금지! 반드시 개별 글/토론/저장소 URL만 사용:
+  * GeekNews: https://news.hada.io/topic?id=...
+  * Reddit: https://www.reddit.com/r/.../comments/.../...
+  * Hacker News: https://news.ycombinator.com/item?id=...
+  * GitHub: https://github.com/owner/repo
+  * 기사/블로그: 개별 기사 전체 경로 URL
+
+[출력 포맷 — 코드 블록 감싸기 금지, 아래 YAML 프론트매터부터 바로 출력]
+---
+day: ${kstInfo.korDate}
+date: ${kstInfo.isoDate}
+summary: "안녕하세요 까발스 여러분, ..." (2~3문장 오늘의 핵심 트렌드 총평)
+---
+
+## 1. [AI·에이전트] 블로그 글감용 매력적 제목
+- **요약**: 바이럴 및 논쟁 포인트 핵심 요약 (2~3문장)
+- **정량근거**: 실제 조사된 구체적 수치 (예: Hacker News 840포인트 · 댓글 410개)
+- **유형**: 고정
+- **링크**: https://실존하는_개별_상세_URL
+
+(위 형식으로 1번부터 20번까지 정확히 작성. 다른 인사말·설명문·코드펜스 절대 추가 금지.)`;
+      }
+
+      async function callGemini(promptText) {
+        const apiKey = $('geminiKey').value.trim();
+        if (!apiKey) throw new Error('Gemini API Key를 입력해주세요.');
+        const modelSel = $('geminiModel').value;
+        const model = modelSel === 'custom' ? $('customModel').value.trim() : modelSel;
+        if (!model) throw new Error('모델 ID를 입력해주세요.');
+
+        if ($('saveGeminiKey').checked) {
+          localStorage.setItem(LS_GEMINI_KEY, apiKey);
+        } else {
+          localStorage.removeItem(LS_GEMINI_KEY);
+        }
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: promptText }] }],
+            tools: [{ google_search: {} }],
+            generationConfig: { temperature: 0.55 }
+          })
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Gemini API 오류 (HTTP ${res.status}): ${errText.slice(0, 300)}`);
+        }
+
+        const data = await res.json();
+        const cand = data.candidates && data.candidates[0];
+        if (!cand || !cand.content || !cand.content.parts) {
+          throw new Error('Gemini 응답이 비어 있습니다.');
+        }
+
+        const text = cand.content.parts.map((p) => p.text || '').join('\n').trim();
+        const chunks = [];
+        const gm = cand.groundingMetadata;
+        if (gm && Array.isArray(gm.groundingChunks)) {
+          for (const ch of gm.groundingChunks) {
+            if (ch.web && ch.web.uri) {
+              chunks.push({ title: ch.web.title || ch.web.uri, uri: ch.web.uri });
+            }
+          }
+        }
+        return { text, chunks, model };
+      }
+
+      /* ---------- 마크다운 파서 & 검증 ---------- */
+      function cleanMarkdown(raw) {
+        let md = (raw || '').trim();
+        // 바깥쪽 ```markdown ... ``` 펜스 제거
+        if (/^```(?:markdown|md)?\s*\n/i.test(md) && /\n```\s*$/.test(md)) {
+          md = md.replace(/^```(?:markdown|md)?\s*\n/i, '').replace(/\n```\s*$/, '').trim();
+        }
+        return md;
+      }
+
+      function parseKabalMarkdown(md) {
+        let day = '', date = '', summary = '';
+        let body = md;
+        const fm = md.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
+        if (fm) {
+          const fmText = fm[1];
+          body = md.slice(fm[0].length);
+          const dMatch = fmText.match(/^day:\s*(.+)$/m);
+          const dtMatch = fmText.match(/^date:\s*(.+)$/m);
+          const sMatch = fmText.match(/^summary:\s*(.+)$/m);
+          if (dMatch) day = dMatch[1].trim().replace(/^["']|["']$/g, '');
+          if (dtMatch) date = dtMatch[1].trim().replace(/^["']|["']$/g, '');
+          if (sMatch) summary = sMatch[1].trim().replace(/^["']|["']$/g, '');
+        }
+
+        const items = [];
+        const sections = body.split(/(?=^##\s+\d+\.)/gm);
+        for (const sec of sections) {
+          const h = sec.match(/^##\s+(\d+)\.\s*(?:\[([^\]]+)\])?\s*(.+)$/m);
+          if (!h) continue;
+          const num = Number(h[1]);
+          const themeRaw = (h[2] || '일반').trim();
+          const isNew = themeRaw.startsWith('신규:') || /-\s+\*\*유형\*\*:\s*신규/.test(sec);
+          const theme = themeRaw.replace(/^신규:\s*/, '').trim();
+          const title = h[3].trim();
+          const sumM = sec.match(/^-\s+\*\*요약\*\*:\s*(.+)$/m);
+          const evM = sec.match(/^-\s+\*\*정량근거\*\*:\s*(.+)$/m);
+          const lkM = sec.match(/^-\s+\*\*링크\*\*:\s*(https?:\/\/\S+)/m);
+          items.push({
+            num,
+            theme,
+            isNew,
+            title,
+            summary: sumM ? sumM[1].trim() : '',
+            evidence: evM ? evM[1].trim() : '',
+            link: lkM ? lkM[1].trim() : ''
+          });
+        }
+        return { day, date, summary, items };
+      }
+
+      function checkShallowLinks(items) {
+        const shallow = [];
+        for (const it of items) {
+          if (!it.link) { shallow.push(`#${it.num} 링크 누락`); continue; }
+          try {
+            const u = new URL(it.link);
+            if (u.pathname === '/' || u.pathname === '' ||
+                (u.hostname === 'news.hada.io' && !u.searchParams.get('id')) ||
+                (u.hostname === 'news.ycombinator.com' && !u.searchParams.get('id'))) {
+              shallow.push(`#${it.num} 홈/목록 URL 의심(${it.link})`);
+            }
+          } catch {
+            shallow.push(`#${it.num} 잘못된 URL`);
+          }
+        }
+        return shallow;
+      }
+
+      function renderPreview(parsed, chunks) {
+        if (!parsed.items.length) {
+          $('previewRendered').innerHTML = '<p class="muted">파싱된 주제 항목이 없습니다. 마크다운 원문 탭을 확인하세요.</p>';
+        } else {
+          $('previewRendered').innerHTML = `
+            <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+              <strong style="font-size:16px;">${escapeHtml(parsed.day || lastDayKor)}</strong>
+              <p style="margin:6px 0 0; color:var(--text-muted);">${escapeHtml(parsed.summary)}</p>
+              <div style="margin-top:6px; font-size:12px; color:var(--green); font-weight:700;">총 ${parsed.items.length}개 주제 파싱 완료</div>
+            </div>
+            ${parsed.items.map((it) => `
+              <div class="preview-item">
+                <div>
+                  <span class="tag ${it.isNew ? 'new' : ''}">${it.isNew ? '신규 · ' : ''}${escapeHtml(it.theme)}</span>
+                  <strong>${it.num}. ${escapeHtml(it.title)}</strong>
+                </div>
+                <p style="margin:6px 0; font-size:13.5px;">${escapeHtml(it.summary)}</p>
+                <div style="font-size:12.5px; color:var(--text-muted);">
+                  📊 ${escapeHtml(it.evidence)}
+                  ${it.link ? ` · <a href="${safeUrl(it.link)}" target="_blank" rel="noopener">원문 링크 ↗</a>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          `;
+        }
+
+        if (chunks && chunks.length) {
+          $('previewGrounding').innerHTML = `
+            <div style="margin-bottom:10px; font-weight:700; color:var(--green);">확인된 Google Search 그라운딩 출처 ${chunks.length}건</div>
+            <ul style="margin:0; padding-left:18px; font-size:13px;">
+              ${chunks.map((c) => `<li style="margin-bottom:6px;"><a href="${safeUrl(c.uri)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a></li>`).join('')}
+            </ul>
+          `;
+        } else {
+          $('previewGrounding').innerHTML = '<p class="muted">그라운딩 메타데이터가 없거나 수동 입력 모드입니다.</p>';
+        }
+      }
+
+      /* ---------- GitHub 파일 읽기/쓰기 (순차 처리로 SHA 충돌 방지) ---------- */
+      async function githubGetFile(path) {
+        const { owner, repo, branch } = getGhConfig();
+        const res = await ghFetch(`/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`);
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(`${path} 읽기 실패 (HTTP ${res.status})`);
+        const json = await res.json();
+        return { sha: json.sha, text: base64ToUtf8(json.content || '') };
+      }
+
+      async function githubPutFile(path, contentText, commitMessage) {
+        const { owner, repo, branch } = getGhConfig();
+        const existing = await githubGetFile(path);
+        const body = {
+          message: commitMessage,
+          content: utf8ToBase64(contentText),
+          branch
+        };
+        if (existing && existing.sha) body.sha = existing.sha;
+
+        const res = await ghFetch(`/repos/${owner}/${repo}/contents/${path}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`${path} 저장 실패 (HTTP ${res.status}): ${errText.slice(0, 260)}`);
+        }
+        return res.json();
+      }
+
+      async function saveAndNotify(mdText, targetFilename, parsed, sourceLabel) {
+        const kst = getKstDateInfo();
+        const dateStr = parsed.date || targetFilename.replace(/\.md$/, '').slice(0, 10);
+        const dayKor = parsed.day || kst.korDate;
+
+        // 1) days/YYYY-MM-DD.md 저장
+        await githubPutFile(
+          `days/${targetFilename}`,
+          mdText,
+          `chore(kabalgent): add ${targetFilename} (${parsed.items.length} topics)`
+        );
+        log(`GitHub 저장 완료: days/${targetFilename}`, 'OK');
+
+        // 2) days/manifest.json 갱신 (index.html 고속 로딩용)
+        let manifest = [];
+        try {
+          const mf = await githubGetFile('days/manifest.json');
+          if (mf) manifest = JSON.parse(mf.text);
+          if (!Array.isArray(manifest)) manifest = [];
+        } catch { manifest = []; }
+
+        manifest = manifest.filter((m) => m.filename !== targetFilename);
+        manifest.unshift({
+          filename: targetFilename,
+          date: dateStr,
+          day: dayKor,
+          summary: parsed.summary || '',
+          count: parsed.items.length,
+          updatedAt: kst.isoTimestamp
+        });
+        manifest.sort((a, b) => (b.filename || '').localeCompare(a.filename || ''));
+        await githubPutFile(
+          'days/manifest.json',
+          JSON.stringify(manifest, null, 2),
+          `chore(kabalgent): update days/manifest.json for ${targetFilename}`
+        );
+        log('days/manifest.json 갱신 완료', 'OK');
+
+        // 3) data/notifications.json 알람 추가
+        if ($('chkAlarm').checked) {
+          let notifs = [];
+          try {
+            const nf = await githubGetFile('data/notifications.json');
+            if (nf) notifs = JSON.parse(nf.text);
+            if (!Array.isArray(notifs)) notifs = [];
+          } catch { notifs = []; }
+
+          const newNotif = {
+            id: `notif-${targetFilename.replace('.md','')}-${Date.now()}`,
+            date: dateStr,
+            day: dayKor,
+            filename: targetFilename,
+            title: `오늘까발스 ${dayKor} 발행 완료`,
+            message: `신규 IT·AI·Tech 바이럴 주제 ${parsed.items.length}건이 days/${targetFilename}에 자동 저장되었습니다.`,
+            summary: parsed.summary || '',
+            count: parsed.items.length,
+            source: sourceLabel,
+            createdAt: kst.isoTimestamp,
+            url: `./index.html?day=${encodeURIComponent(targetFilename.replace(/\.md$/, ''))}`
+          };
+          notifs.unshift(newNotif);
+          notifs = notifs.slice(0, 50);
+
+          await githubPutFile(
+            'data/notifications.json',
+            JSON.stringify(notifs, null, 2),
+            `chore(alarm): notify ${targetFilename}`
+          );
+
+          // 같은 브라우저의 index.html 탭에 즉시 알람 브로드캐스트 (GitHub Pages 캐시 대기 전 즉시 표시)
+          try {
+            const localAlarms = JSON.parse(localStorage.getItem(LS_LOCAL_ALARMS) || '[]');
+            localAlarms.unshift(newNotif);
+            localStorage.setItem(LS_LOCAL_ALARMS, JSON.stringify(localAlarms.slice(0, 20)));
+            if (alarmChannel) alarmChannel.postMessage({ type: 'NEW_ALARM', notification: newNotif });
+          } catch (_) { /* ignore */ }
+          log('index.html 알람 벨 메시지 등록 완료!', 'OK');
+        }
+      }
+
+      /* ---------- 메인 실행 핸들러 ---------- */
+      $('btnRunNow').addEventListener('click', async () => {
+        if (!getGhConfig().token) {
+          log('먼저 1단계에서 GitHub 권한 토큰을 연결해주세요.', 'WARN');
+          return;
+        }
+        if (currentMode === 'actions') {
+          await runRemoteGitHubAction();
+          return;
+        }
+
+        $('btnRunNow').disabled = true;
+        $('btnRetryPush').classList.add('hidden');
+        resetSteps();
+
+        try {
+          const kst = getKstDateInfo();
+          lastDateStr = kst.isoDate;
+          lastDayKor = kst.korDate;
+
+          // Step 1: 기존 days 확인
+          setStep(1, 'active');
+          log(`기존 days/ 폴더 확인 중... (기준일 KST: ${kst.isoDate})`);
+          const info = await fetchExistingDaysInfo(kst.isoDate);
+          lastFilename = info.targetFilename;
+          log(`저장 예정 파일명: days/${lastFilename} (중복 제외 대상 제목 ${info.prevTitles.length}건)`);
+          setStep(1, 'done');
+
+          // Step 2: 콘텐츠 생성
+          setStep(2, 'active');
+          if (currentMode === 'manual') {
+            const manual = $('manualMd').value.trim();
+            if (!manual) throw new Error('붙여넣을 마크다운 내용을 입력해주세요.');
+            lastGeneratedMd = cleanMarkdown(manual);
+            lastGroundingChunks = [];
+            log('수동 입력 마크다운을 불러왔습니다.');
+          } else {
+            log('Gemini API(Google Search 그라운딩) 호출 중... (30~90초 소요될 수 있습니다)');
+            const prompt = buildPrompt(kst, info.prevTitles, info.prevUrls);
+            const result = await callGemini(prompt);
+            lastGeneratedMd = cleanMarkdown(result.text);
+            lastGroundingChunks = result.chunks;
+            log(`모델(${result.model}) 응답 수신 완료 · 그라운딩 출처 ${result.chunks.length}건 확인`, 'OK');
+          }
+          setStep(2, 'done');
+
+          // Step 3: 파싱 및 검증
+          setStep(3, 'active');
+          const parsed = parseKabalMarkdown(lastGeneratedMd);
+          $('rawOutput').value = lastGeneratedMd;
+          renderPreview(parsed, lastGroundingChunks);
+          $('btnDownloadMd').disabled = false;
+          $('btnCopyBlog').disabled = false;
+
+          if (parsed.items.length === 0) {
+            throw new Error('생성된 마크다운에서 "## 1. [테마] 제목" 항목을 찾지 못했습니다.');
+          }
+          const shallow = checkShallowLinks(parsed.items);
+          if (shallow.length) {
+            log(`링크 점검 경고 (${shallow.length}건): ${shallow.slice(0, 5).join(', ')}`, 'WARN');
+          }
+          if (parsed.items.length < 20) {
+            log(`주제가 20개 미만(${parsed.items.length}개)입니다. 미리보기를 확인하세요.`, 'WARN');
+          }
+          setStep(3, 'done');
+
+          // Step 4 & 5: GitHub 저장 및 알람 발송
+          setStep(4, 'active');
+          setStep(5, 'active');
+          await saveAndNotify(lastGeneratedMd, lastFilename, parsed, currentMode === 'manual' ? 'kabalgent-manual' : 'kabalgent-web');
+          setStep(4, 'done');
+          setStep(5, 'done');
+
+          $('savedFilePill').textContent = `✅ days/${lastFilename} 저장됨`;
+          $('savedFilePill').className = 'pill ok';
+          $('savedFilePill').classList.remove('hidden');
+
+          const dayKey = lastFilename.replace(/\.md$/, '');
+          $('archiveOpenLink').href = `./index.html?day=${encodeURIComponent(dayKey)}`;
+          $('archiveOpenLink').classList.remove('hidden');
+          log(`완료! 약 30~60초 후 https://${getGhConfig().owner}.github.io/${getGhConfig().repo}/?day=${dayKey} 에서 반영됩니다.`, 'OK');
+        } catch (err) {
+          log(err.message, 'ERR');
+          document.querySelectorAll('.step-item.active').forEach((el) => {
+            el.classList.remove('active');
+            el.classList.add('fail');
+          });
+          if (lastGeneratedMd) $('btnRetryPush').classList.remove('hidden');
+        } finally {
+          $('btnRunNow').disabled = false;
+        }
+      });
+
+      /* ---------- 실패 시 재업로드 ---------- */
+      $('btnRetryPush').addEventListener('click', async () => {
+        if (!lastGeneratedMd || !lastFilename) return;
+        $('btnRetryPush').disabled = true;
+        try {
+          const parsed = parseKabalMarkdown(lastGeneratedMd);
+          await saveAndNotify(lastGeneratedMd, lastFilename, parsed, 'kabalgent-retry');
+          $('btnRetryPush').classList.add('hidden');
+          setStep(4, 'done');
+          setStep(5, 'done');
+        } catch (err) {
+          log(`재업로드 실패: ${err.message}`, 'ERR');
+        } finally {
+          $('btnRetryPush').disabled = false;
+        }
+      });
+
+      /* ---------- GitHub Actions 원격 실행 ---------- */
+      async function runRemoteGitHubAction() {
+        const { owner, repo, branch } = getGhConfig();
+        const wf = $('workflowFile').value.trim() || 'daily-kabalgent.yml';
+        $('btnRunNow').disabled = true;
+        resetSteps();
+        setStep(1, 'active');
+        try {
+          log(`GitHub Actions 워크플로우(${wf}) 즉시 실행 요청 중...`);
+          const res = await ghFetch(`/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(wf)}/dispatches`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ref: branch })
+          });
+          if (res.status !== 204) {
+            const t = await res.text();
+            throw new Error(`워크플로우 실행 요청 실패 (HTTP ${res.status}): ${t.slice(0, 240)}`);
+          }
+          setStep(1, 'done');
+          setStep(2, 'active');
+          log('원격 실행 트리거 성공! GitHub 러너에서 오늘까발스를 생성·저장·알람 등록 중입니다.', 'OK');
+          setTimeout(fetchWorkflowRuns, 4000);
+          setTimeout(fetchWorkflowRuns, 15000);
+        } catch (err) {
+          setStep(1, 'fail');
+          log(err.message, 'ERR');
+        } finally {
+          $('btnRunNow').disabled = false;
+        }
+      }
+
+      /* ---------- 최근 실행 이력 조회 ---------- */
+      async function fetchWorkflowRuns() {
+        const { owner, repo } = getGhConfig();
+        const wf = $('workflowFile').value.trim() || 'daily-kabalgent.yml';
+        const tbody = $('runsTableBody');
+        try {
+          const res = await ghFetch(`/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(wf)}/runs?per_page=8`);
+          if (res.status === 404) {
+            tbody.innerHTML = '<tr><td colspan="5" class="muted">아직 워크플로우 파일이 등록되지 않았습니다. (.github/workflows/daily-kabalgent.yml 추가 필요)</td></tr>';
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const runs = data.workflow_runs || [];
+          if (!runs.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="muted">아직 실행 기록이 없습니다.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = runs.map((r) => {
+            const st = r.status !== 'completed' ? `⏳ ${r.status}` : r.conclusion === 'success' ? '✅ 성공' : `❌ ${r.conclusion}`;
+            const kstStr = new Intl.DateTimeFormat('ko-KR', {
+              timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'medium', hour12: false
+            }).format(new Date(r.created_at));
+            return `
+              <tr>
+                <td>#${r.run_number}</td>
+                <td>${escapeHtml(st)}</td>
+                <td>${escapeHtml(r.event)}</td>
+                <td>${escapeHtml(kstStr)}</td>
+                <td><a href="${safeUrl(r.html_url)}" target="_blank" rel="noopener">상세 보기 ↗</a></td>
+              </tr>
+            `;
+          }).join('');
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="5" class="muted">이력 조회 실패: ${escapeHtml(err.message)}</td></tr>`;
+        }
+      }
+      $('btnRefreshRuns').addEventListener('click', fetchWorkflowRuns);
+
+      /* ---------- 로컬 다운로드 & 블로그 요약 복사 ---------- */
+      $('btnDownloadMd').addEventListener('click', () => {
+        if (!lastGeneratedMd) return;
+        const blob = new Blob([lastGeneratedMd], { type: 'text/markdown;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = lastFilename || `${getKstDateInfo().isoDate}.md`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      $('btnCopyBlog').addEventListener('click', async () => {
+        if (!lastGeneratedMd) return;
+        const parsed = parseKabalMarkdown(lastGeneratedMd);
+        const dayKey = (lastFilename || `${getKstDateInfo().isoDate}.md`).replace(/\.md$/, '');
+        const { owner, repo } = getGhConfig();
+        const archiveBase = `https://${owner}.github.io/${repo}/`;
+        const topLines = parsed.items.slice(0, 5).map((it) => `- [${it.theme}] ${it.title} (${it.evidence})`).join('\n');
+        const blogText =
+`[오늘의 까발뉴스] ${parsed.day} IT·AI·Tech 바이럴 TOP 20
+
+${parsed.summary}
+
+🔥 오늘의 주요 화제 요약
+${topLines}
+
+👉 오늘 상세 리스트 및 원문 링크 보기: ${archiveBase}?day=${dayKey}
+📚 까발뉴스 전체 누적 아카이브: ${archiveBase}`;
+        try {
+          await navigator.clipboard.writeText(blogText);
+          log('블로그 붙여넣기용 요약 본문이 클립보드에 복사되었습니다!', 'OK');
+        } catch {
+          log('클립보드 복사 권한이 없어 복사에 실패했습니다.', 'WARN');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
