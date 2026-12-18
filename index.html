@@ -1,2401 +1,915 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>까발뉴스 | 까뒤집는 발명특허 스토리, 일일 IT·AI·Tech 바이럴 아카이브</title>
-  <meta name="description" content="매일 글로벌 및 국내에서 큰 반향을 일으킨 IT·AI·Tech 바이럴 이슈와 정량적 인사이트 아카이브" />
-  <meta property="og:title" content="까발뉴스 | 일일 IT·AI·Tech 바이럴 아카이브" />
-  <meta property="og:description" content="매일 IT·AI·Tech 핫이슈 요약, 정량 지표, 원문 링크를 슬라이드쇼로 한눈에 확인하세요." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://ybcho.github.io/kabalstory/" />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>까발뉴스 일일 아카이브 · Kabalstory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #eef2f6;
+      --bg: #f6f7fb;
       --surface: #ffffff;
-      --surface-elevated: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --tab-inactive: #e2e8f0;
-      --tab-inactive-hover: #edf2f7;
-      --border: #cbd5e1;
-      --border-soft: #e2e8f0;
-      --text-primary: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #64748b;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --accent-border: #bfdbfe;
-      --new-bg: #fef3c7;
-      --new-text: #b45309;
-      --new-border: #fde68a;
-      --metric-bg: #f0fdf4;
-      --metric-text: #15803d;
-      --metric-border: #bbf7d0;
-      --slide-gradient: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
-      --shadow-slide: 0 14px 36px -8px rgba(15, 23, 42, 0.10), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
-      --radius-xl: 20px;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-pill: 9999px;
+      --surface-alt: #f0f2f8;
+      --border: #e2e6ef;
+      --text: #181c26;
+      --text-muted: #5d667a;
+      --accent: #ff5f45;
+      --blue: #0078cb;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --unread-bg: #fff5f3;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
     }
 
     [data-theme="dark"] {
-      --bg: #070b14;
-      --surface: #111827;
-      --surface-elevated: #162033;
-      --surface-subtle: #1e293b;
-      --tab-inactive: #0d1424;
-      --tab-inactive-hover: #162033;
-      --border: #283548;
-      --border-soft: #1f2937;
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #60a5fa;
-      --accent-soft: rgba(59, 130, 246, 0.16);
-      --accent-border: rgba(59, 130, 246, 0.38);
-      --new-bg: rgba(245, 158, 11, 0.18);
-      --new-text: #fbbf24;
-      --new-border: rgba(245, 158, 11, 0.38);
-      --metric-bg: rgba(34, 197, 94, 0.14);
-      --metric-text: #4ade80;
-      --metric-border: rgba(34, 197, 94, 0.32);
-      --slide-gradient: linear-gradient(145deg, #131c2e 0%, #0f172a 100%);
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-      --shadow-slide: 0 18px 42px -8px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.35);
+      --bg: #0f1219;
+      --surface: #171c27;
+      --surface-alt: #202736;
+      --border: #2a3347;
+      --text: #eef1f8;
+      --text-muted: #9aa5ba;
+      --amber-bg: rgba(217, 119, 6, 0.22);
+      --unread-bg: rgba(255, 95, 69, 0.14);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text-primary);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.22s ease, color 0.22s ease;
+      margin: 0;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.2s, color 0.2s;
     }
 
-    /* Header */
-    header {
-      border-bottom: 1px solid var(--border-soft);
-      background: var(--surface);
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* 상단 헤더 */
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 40;
-      backdrop-filter: blur(10px);
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
     }
-
-    .header-inner {
-      max-width: 1200px;
+    .topbar-inner {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 13px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-
-    .brand {
+    .logo {
       display: flex;
       align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: inherit;
-      min-width: 0;
-    }
-
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #fff;
-      font-weight: 800;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      letter-spacing: -0.03em;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
-      flex-shrink: 0;
-    }
-
-    .brand-text {
-      min-width: 0;
-    }
-
-    .brand-text h1 {
-      font-size: 18.5px;
+      gap: 10px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
+      color: var(--text);
+    }
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
     }
 
-    .brand-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
-    }
-
-    .brand-text p {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
+    /* 우측 컨트롤 영역: [에이전트 링크] [알람 벨] [라이트/다크 토글] */
     .header-actions {
       display: flex;
       align-items: center;
-      flex-shrink: 0;
+      gap: 10px;
+      position: relative;
     }
 
-    .icon-btn {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-soft);
-      color: var(--text-secondary);
-      border-radius: var(--radius-md);
-      padding: 8px 13px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+    .icon-btn, .agent-link {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .icon-btn:hover {
-      border-color: var(--border);
-      color: var(--text-primary);
-    }
-
-    /* Main Container */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 18px 20px 64px;
-    }
-
-    /* Notice Banner */
-    .status-banner {
-      margin-bottom: 16px;
-      padding: 12px 16px;
-      border-radius: var(--radius-md);
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--text-primary);
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .status-banner.hidden {
-      display: none;
-    }
-
-    .status-banner code {
-      background: var(--surface);
-      padding: 2px 6px;
-      border-radius: 5px;
-      border: 1px solid var(--border-soft);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-    }
-
-    .status-banner a {
-      color: var(--accent);
-      font-weight: 700;
-      text-decoration: underline;
-    }
-
-    .banner-close {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 16px;
-      padding: 2px 6px;
-    }
-
-    /* =========================================================
-       FOLDER-TAB STYLE CUMULATIVE ARCHIVE NAVIGATION
-       ========================================================= */
-    .archive-folder-wrapper {
-      margin-top: 4px;
-    }
-
-    .folder-tabs-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      padding: 0 4px;
-    }
-
-    .folder-tabs-caption {
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .folder-scroll-controls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .tab-scroll-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      border: 1px solid var(--border-soft);
-      background: var(--surface);
-      color: var(--text-secondary);
-      font-size: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-    }
-
-    .tab-scroll-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .folder-tabs-bar {
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
-      overflow-x: auto;
-      padding: 4px 4px 0 4px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      position: relative;
-      z-index: 5;
-    }
-
-    .folder-tabs-bar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .folder-tab {
-      flex-shrink: 0;
-      position: relative;
-      padding: 10px 18px 11px;
-      border-radius: 12px 12px 0 0;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      background: var(--tab-inactive);
-      color: var(--text-secondary);
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-      margin-bottom: -1px;
-      user-select: none;
-    }
-
-    .folder-tab::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      border-radius: 12px 12px 0 0;
-      background: transparent;
-      transition: background-color 0.15s ease;
-    }
-
-    .folder-tab:hover:not(.active) {
-      background: var(--tab-inactive-hover);
-      color: var(--text-primary);
-    }
-
-    .folder-tab.active {
-      background: var(--surface);
-      color: var(--accent);
-      font-weight: 800;
-      border-color: var(--border);
-      border-bottom-color: var(--surface);
-      padding-top: 12px;
-      z-index: 6;
-      box-shadow: 0 -3px 10px rgba(15, 23, 42, 0.04);
-    }
-
-    .folder-tab.active::before {
-      background: var(--accent);
-    }
-
-    .folder-tab .tab-icon {
-      font-size: 13px;
-      opacity: 0.85;
-    }
-
-    .folder-tab .count {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: var(--radius-pill);
-      background: rgba(100, 116, 139, 0.14);
-      color: var(--text-muted);
-    }
-
-    .folder-tab.active .count {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* Main Folder Sheet Body */
-    .folder-sheet {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0 var(--radius-xl) var(--radius-xl) var(--radius-xl);
-      padding: 22px 24px 28px;
-      box-shadow: var(--shadow-md);
-      position: relative;
-      z-index: 4;
-    }
-
-    /* Deck Header Inside Folder Sheet */
-    .deck-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border-soft);
-    }
-
-    .deck-header-main {
-      flex: 1 1 540px;
-      min-width: 0;
-    }
-
-    .deck-meta-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-
-    .deck-title {
-      font-size: clamp(18px, 2.2vw, 22px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .deck-date-pill {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-soft);
-      padding: 2px 10px;
-      border-radius: var(--radius-pill);
-    }
-
-    .deck-summary {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.62;
-    }
-
-    .deck-stats {
-      display: flex;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .stat-chip {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      padding: 8px 14px;
-      text-align: center;
-      min-width: 78px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .stat-chip-num {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--accent);
-      line-height: 1.2;
-    }
-
-    .stat-chip-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .stat-chip-link {
-      text-decoration: none;
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      cursor: pointer;
-      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .stat-chip-link:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
-    }
-
-    .stat-chip-link:hover .stat-chip-num,
-    .stat-chip-link:hover .stat-chip-label {
-      color: #ffffff;
-    }
-
-    .stat-chip-link:active {
-      transform: translateY(0);
-    }
-
-    .stat-chip-link:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .stat-chip-link .stat-chip-label {
-      color: var(--accent);
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      white-space: nowrap;
-    }
-
-    .stat-chip-link .ext-arrow {
-      font-size: 10px;
-      line-height: 1;
-    }
-
-    [data-theme="dark"] .stat-chip-link:hover {
-      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
-    }
-
-    /* Controls & Theme Filter Bar */
-    .deck-controls {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1 1 240px;
-      max-width: 380px;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 8px 14px 8px 34px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-soft);
-      background: var(--surface-subtle);
-      color: var(--text-primary);
-      font-size: 13px;
+      background: var(--surface-alt);
+      color: var(--text);
       font-family: inherit;
-      outline: none;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .search-box input:focus {
-      border-color: var(--accent);
-      background: var(--surface);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      font-size: 13px;
-      pointer-events: none;
-    }
-
-    .mode-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .view-switcher {
-      display: inline-flex;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .view-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .view-btn.active {
-      background: var(--surface);
-      color: var(--accent);
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* Theme Filter Pills */
-    .theme-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      align-items: center;
-    }
-
-    .theme-pill {
-      padding: 5px 12px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-soft);
-      background: var(--surface-subtle);
-      color: var(--text-secondary);
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover, .agent-link:hover {
+      border-color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    /* ===== 알람 벨 버튼 & 배지 ===== */
+    .alarm-wrap {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
     }
-
-    .theme-pill:hover {
-      border-color: var(--border);
-      color: var(--text-primary);
-    }
-
-    .theme-pill.active {
-      background: var(--text-primary);
-      border-color: var(--text-primary);
-      color: var(--surface);
-    }
-
-    .theme-pill .pill-new-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #f59e0b;
-    }
-
-    .theme-pill .pill-count {
-      font-size: 11px;
-      opacity: 0.78;
-    }
-
-    /* =========================================================
-       SLIDESHOW STAGE DESIGN
-       ========================================================= */
-    .slideshow-wrapper {
-      margin-top: 20px;
+    .alarm-btn {
       position: relative;
-    }
-
-    .slideshow-stage-container {
-      position: relative;
-      display: flex;
+      width: 42px;
+      height: 40px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-    }
-
-    /* Desktop Side Floating Arrows */
-    .side-nav-arrow {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text-primary);
-      font-size: 18px;
-      font-weight: 700;
       cursor: pointer;
-      display: flex;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .alarm-btn:hover { border-color: var(--accent); }
+    .alarm-btn svg { width: 20px; height: 20px; }
+
+    .alarm-btn.ringing svg {
+      transform-origin: top center;
+      animation: bellRing 0.9s ease-in-out 2;
+      color: var(--accent);
+    }
+
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0); }
+      15% { transform: rotate(16deg); }
+      30% { transform: rotate(-14deg); }
+      45% { transform: rotate(10deg); }
+      60% { transform: rotate(-8deg); }
+      75% { transform: rotate(4deg); }
+    }
+
+    .alarm-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: var(--shadow-md);
-      z-index: 10;
-      transition: all 0.16s ease;
+      border: 2px solid var(--surface);
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
     }
+    .alarm-badge.hidden { display: none; }
 
-    .side-nav-arrow:hover:not(:disabled) {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      transform: translateY(-50%) scale(1.06);
-    }
-
-    .side-nav-arrow:disabled {
-      opacity: 0.32;
-      cursor: not-allowed;
-    }
-
-    .side-nav-arrow.prev {
-      left: -14px;
-    }
-
-    .side-nav-arrow.next {
-      right: -14px;
-    }
-
-    /* Main Slide Card */
-    .slide-card {
-      width: 100%;
-      min-height: 410px;
-      background: var(--slide-gradient);
+    /* ===== 알람 팝업 ===== */
+    .alarm-popup {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 360px;
+      max-width: calc(100vw - 24px);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-slide);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      z-index: 200;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      touch-action: pan-y;
+      transform-origin: top right;
+      animation: popIn 0.14s ease-out;
+    }
+    .alarm-popup.hidden { display: none; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Top Progress Bar inside Slide */
-    .slide-progress-track {
-      width: 100%;
-      height: 4px;
-      background: var(--surface-subtle);
-      overflow: hidden;
-    }
-
-    .slide-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #2563eb, #0ea5e9);
-      transition: width 0.3s ease;
-    }
-
-    .slide-inner {
-      padding: 28px 44px 30px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex: 1;
-      gap: 22px;
-    }
-
-    .slide-inner.anim-next {
-      animation: slideInNext 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .slide-inner.anim-prev {
-      animation: slideInPrev 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes slideInNext {
-      from {
-        opacity: 0;
-        transform: translateX(26px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-
-    @keyframes slideInPrev {
-      from {
-        opacity: 0;
-        transform: translateX(-26px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-
-    .slide-top-bar {
+    .alarm-popup-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .slide-badges-left {
-      display: flex;
-      align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
-
-    .slide-counter-badge {
-      font-size: 12px;
+    .alarm-popup-title {
+      font-size: 14.5px;
       font-weight: 800;
-      letter-spacing: 0.05em;
-      padding: 4px 11px;
-      border-radius: var(--radius-pill);
-      background: var(--text-primary);
-      color: var(--surface);
-      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-
-    .theme-badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: var(--radius-pill);
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
+    .alarm-popup-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-
-    .theme-badge.is-new {
-      background: var(--new-bg);
-      color: var(--new-text);
-      border-color: var(--new-border);
-    }
-
-    .day-mini-badge {
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 4px 8px;
       font-size: 11.5px;
       font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 7px;
-      background: var(--surface-subtle);
-      color: var(--text-muted);
-      border: 1px solid var(--border-soft);
-    }
-
-    .slide-tools-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .autoplay-btn {
-      padding: 5px 11px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-soft);
-      background: var(--surface-subtle);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
     }
+    .mini-btn:hover { color: var(--text); }
 
-    .autoplay-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+    .alarm-list {
+      max-height: 360px;
+      overflow-y: auto;
     }
-
-    .autoplay-btn.playing {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
-    }
-
-    .slide-body {
+    .alarm-item {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
       display: flex;
-      flex-direction: column;
-      gap: 16px;
+      gap: 10px;
+      align-items: flex-start;
     }
+    .alarm-item:last-child { border-bottom: none; }
+    .alarm-item:hover { background: var(--surface-alt); }
+    .alarm-item.unread { background: var(--unread-bg); }
 
-    .slide-headline {
-      font-size: clamp(20px, 2.5vw, 28px);
-      font-weight: 800;
-      line-height: 1.38;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      word-break: keep-all;
+    .alarm-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 7px;
+      flex-shrink: 0;
+      background: transparent;
     }
+    .alarm-item.unread .alarm-dot { background: var(--accent); }
 
-    .slide-description {
-      font-size: clamp(14.5px, 1.3vw, 17px);
-      line-height: 1.75;
-      color: var(--text-secondary);
-      word-break: keep-all;
-    }
-
-    .slide-bottom {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border-soft);
-    }
-
-    .metric-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 10px;
-      background: var(--metric-bg);
-      color: var(--metric-text);
-      border: 1px solid var(--metric-border);
-      line-height: 1.4;
-    }
-
-    .slide-cta-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 20px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #ffffff;
-      text-decoration: none;
+    .alarm-item-title {
       font-size: 13.5px;
       font-weight: 700;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
-      transition: background-color 0.15s ease, transform 0.15s ease;
-      white-space: nowrap;
+      margin-bottom: 3px;
+      color: var(--text);
     }
-
-    .slide-cta-btn:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
+    .alarm-item-msg {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      line-height: 1.45;
     }
-
-    /* Slideshow Bottom Controller & Filmstrip */
-    .slideshow-controls-footer {
-      margin-top: 14px;
+    .alarm-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      gap: 8px;
+      align-items: center;
+    }
+    .src-tag {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-weight: 600;
     }
 
-    .nav-bar-row {
+    .alarm-empty {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .alarm-popup-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .nav-step-btn {
-      padding: 9px 16px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .nav-step-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .nav-step-btn:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-    }
-
-    .slide-hint-text {
       font-size: 12px;
       color: var(--text-muted);
-      text-align: center;
     }
 
-    /* Filmstrip Thumbnails / Numbered Pills */
-    .filmstrip-track {
+    /* ===== 본문 아카이브 ===== */
+    .container {
+      max-width: 1120px;
+      margin: 24px auto 64px;
+      padding: 0 20px;
+    }
+    .day-tabs {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      gap: 8px;
       overflow-x: auto;
-      padding: 4px 2px 6px;
-      scrollbar-width: thin;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
     }
-
-    .filmstrip-item {
+    .day-tab {
       flex-shrink: 0;
-      min-width: 38px;
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border-soft);
-      background: var(--surface-subtle);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: all 0.15s ease;
     }
-
-    .filmstrip-item:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .filmstrip-item.active {
+    .day-tab.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
-      transform: translateY(-1px);
+      color: #fff;
     }
 
-    .filmstrip-item .new-indicator {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #f59e0b;
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
     }
-
-    .filmstrip-item.active .new-indicator {
-      background: #fde68a;
+    .summary-card h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
     }
+    .summary-card p { margin: 0; color: var(--text-muted); }
 
-    /* =========================================================
-       OVERVIEW GRID VIEW (OPTIONAL ALL-SLIDES VIEW)
-       ========================================================= */
-    .cards-grid {
-      margin-top: 20px;
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1 1 220px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .theme-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .topic-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .topic-grid { grid-template-columns: 1fr; }
     }
 
     .topic-card {
       background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      cursor: pointer;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-
-    .topic-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--accent);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card-num {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .badges-wrap {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .card-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      line-height: 1.45;
-      color: var(--text-primary);
-      margin-top: 10px;
-      word-break: keep-all;
-    }
-
-    .card-summary {
-      font-size: 13px;
-      color: var(--text-secondary);
-      line-height: 1.6;
-      margin-top: 8px;
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .card-footer {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-soft);
     }
-
-    .card-metric-compact {
+    .topic-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
       font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 7px;
-      background: var(--metric-bg);
-      color: var(--metric-text);
-      border: 1px solid var(--metric-border);
-    }
-
-    .card-actions-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .open-slide-mini {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .source-link-mini {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      text-decoration: none;
-      padding: 4px 9px;
+      padding: 2px 8px;
       border-radius: 6px;
-      background: var(--surface-subtle);
+      background: var(--surface-alt);
+      color: var(--blue);
     }
-
-    .source-link-mini:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* Empty State */
-    .state-box {
-      margin-top: 20px;
-      background: var(--surface-subtle);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius-lg);
-      padding: 48px 20px;
-      text-align: center;
-      color: var(--text-muted);
-    }
-
-    .state-box h3 {
-      color: var(--text-primary);
-      font-size: 16px;
-      margin-bottom: 6px;
-    }
-
-    footer {
-      margin-top: 36px;
-      text-align: center;
+    .badge.new { background: var(--amber-bg); color: var(--amber); }
+    .topic-title { margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.45; }
+    .topic-summary { margin: 0; font-size: 14px; color: var(--text-muted); }
+    .topic-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       font-size: 12.5px;
+      flex-wrap: wrap;
+    }
+    .evidence { font-weight: 600; color: var(--text); }
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
       color: var(--text-muted);
-    }
-
-    footer a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
-
-    /* =========================================================
-       RESPONSIVE BREAKPOINTS: TABLET & SMARTPHONE
-       ========================================================= */
-
-    /* Tablet (640px ~ 1023px) */
-    @media (max-width: 1023px) {
-      .container {
-        padding: 16px 16px 56px;
-      }
-
-      .folder-sheet {
-        padding: 18px 20px 24px;
-      }
-
-      .side-nav-arrow {
-        display: none;
-      }
-
-      .slide-inner {
-        padding: 24px 26px 26px;
-      }
-
-      .cards-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    /* Smartphone (<= 639px) */
-    @media (max-width: 639px) {
-      .header-inner {
-        padding: 12px 14px;
-      }
-
-      .brand-logo {
-        width: 34px;
-        height: 34px;
-        font-size: 16px;
-      }
-
-      .brand-text h1 {
-        font-size: 16.5px;
-      }
-
-      .brand-text p {
-        display: none;
-      }
-
-      .icon-btn {
-        padding: 7px 10px;
-        font-size: 12px;
-      }
-
-      .container {
-        padding: 12px 12px 48px;
-      }
-
-      .folder-tab {
-        padding: 8px 13px 9px;
-        font-size: 12.5px;
-        gap: 6px;
-      }
-
-      .folder-tab.active {
-        padding-top: 10px;
-      }
-
-      .folder-sheet {
-        padding: 16px 14px 20px;
-        border-radius: 0 14px 16px 16px;
-      }
-
-      .deck-header {
-        gap: 12px;
-        padding-bottom: 14px;
-      }
-
-      .deck-stats {
-        width: 100%;
-      }
-
-      .stat-chip {
-        flex: 1;
-        padding: 6px 10px;
-      }
-
-      .controls-row {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .search-box {
-        max-width: 100%;
-        flex: 1 1 auto;
-      }
-
-      .mode-actions {
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      .view-switcher {
-        width: 100%;
-      }
-
-      .view-btn {
-        flex: 1;
-        text-align: center;
-      }
-
-      .theme-filters {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        scrollbar-width: none;
-      }
-
-      .theme-filters::-webkit-scrollbar {
-        display: none;
-      }
-
-      .theme-pill {
-        flex-shrink: 0;
-      }
-
-      .slide-card {
-        min-height: 360px;
-        border-radius: 16px;
-      }
-
-      .slide-inner {
-        padding: 18px 16px 20px;
-        gap: 16px;
-      }
-
-      .slide-headline {
-        font-size: 18.5px;
-        line-height: 1.4;
-      }
-
-      .slide-description {
-        font-size: 14px;
-        line-height: 1.68;
-      }
-
-      .slide-bottom {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        padding-top: 14px;
-      }
-
-      .metric-pill {
-        font-size: 12px;
-        padding: 7px 11px;
-      }
-
-      .slide-cta-btn {
-        width: 100%;
-        padding: 11px 16px;
-      }
-
-      .slide-hint-text {
-        display: none;
-      }
-
-      .nav-step-btn {
-        flex: 1;
-        justify-content: center;
-        padding: 10px 12px;
-      }
-
-      .cards-grid {
-        grid-template-columns: 1fr;
-      }
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <a class="brand" href="./">
-        <div class="brand-logo">까</div>
-        <div class="brand-text">
-          <h1>까발뉴스 <span class="brand-badge">ARCHIVE</span></h1>
-          <p>일일 글로벌·국내 IT · AI · Tech 바이럴 &amp; 인사이트 슬라이드 아카이브</p>
-        </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="./index.html">
+        <span class="logo-dot"></span>
+        <span>까발뉴스 아카이브</span>
       </a>
+
+      <!-- 우측 상단 컨트롤: [에이전트] [알람 벨 + 숫자 배지] [라이트/다크모드] -->
       <div class="header-actions">
-        <button class="icon-btn" id="themeToggleBtn" title="다크 모드 전환">🌙 다크모드</button>
+        <a class="agent-link" href="./kabalgent.html">🤖 에이전트</a>
+
+        <!-- 알람 벨 (라이트/다크모드 버튼 바로 왼쪽) -->
+        <div class="alarm-wrap" id="alarmWrap">
+          <button
+            id="alarmBtn"
+            class="alarm-btn"
+            type="button"
+            aria-label="알람 확인"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="alarmPopup"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span id="alarmBadge" class="alarm-badge hidden">0</span>
+          </button>
+
+          <!-- 알람 팝업창 -->
+          <div id="alarmPopup" class="alarm-popup hidden" role="dialog" aria-label="알람 메시지 목록">
+            <div class="alarm-popup-header">
+              <div class="alarm-popup-title">
+                <span>🔔 알람</span>
+                <span id="alarmPopupCount" style="font-size:12px; color:var(--accent); font-weight:700;"></span>
+              </div>
+              <div class="alarm-popup-actions">
+                <button id="btnRefreshAlarm" class="mini-btn" type="button" title="새로고침">🔄</button>
+                <button id="btnMarkAllRead" class="mini-btn" type="button">모두 읽음</button>
+              </div>
+            </div>
+            <div id="alarmList" class="alarm-list">
+              <div class="alarm-empty">알람을 불러오는 중...</div>
+            </div>
+            <div class="alarm-popup-footer">
+              <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                <input id="chkAlarmSound" type="checkbox" checked />
+                알림음
+              </label>
+              <a href="./kabalgent.html">Kabalgent 열기 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 라이트모드 / 다크모드 버튼 -->
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="테마 전환">🌙 다크</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div class="status-banner hidden" id="statusBanner">
-      <div id="statusText"></div>
-      <button class="banner-close" id="closeBannerBtn" aria-label="닫기">✕</button>
-    </div>
+    <div id="dayTabs" class="day-tabs"></div>
 
-    <!-- Cumulative Archive Folder Tabs -->
-    <section class="archive-folder-wrapper" aria-label="일별 누적 아카이브 탭">
-      <div class="folder-tabs-header">
-        <span class="folder-tabs-caption">🗂️ 일별 누적 아카이브 탭</span>
-        <div class="folder-scroll-controls">
-          <button class="tab-scroll-btn" id="tabScrollLeftBtn" title="이전 탭 보기" aria-label="이전 탭 보기">◀</button>
-          <button class="tab-scroll-btn" id="tabScrollRightBtn" title="다음 탭 보기" aria-label="다음 탭 보기">▶</button>
-        </div>
-      </div>
-
-      <div class="folder-tabs-bar" id="dayTabs" role="tablist"></div>
-
-      <!-- Folder Content Sheet -->
-      <div class="folder-sheet">
-        <div class="deck-header">
-          <div class="deck-header-main">
-            <div class="deck-meta-row">
-              <h2 class="deck-title" id="activeDayTitle">불러오는 중...</h2>
-              <span class="deck-date-pill" id="activeDayDate"></span>
-            </div>
-            <p class="deck-summary" id="activeDayDesc">일별 마크다운 아카이브를 불러오고 있습니다.</p>
-          </div>
-          <div class="deck-stats">
-            <div class="stat-chip">
-              <div class="stat-chip-num" id="statTotalTopics">0</div>
-              <div class="stat-chip-label">선정 주제</div>
-            </div>
-            <div class="stat-chip" id="themeStatChip">
-              <div class="stat-chip-num" id="statThemeCount">0</div>
-              <div class="stat-chip-label">테마 분류</div>
-            </div>
-            <a
-              class="stat-chip stat-chip-link"
-              id="themeStatLink"
-              href="https://ybcho.github.io/kabalstory/stat.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="테마 분류 통계 페이지를 새 탭에서 열기"
-              aria-label="테마 분류 통계 페이지를 새 탭에서 열기"
-              style="display: none;"
-            >
-              <div class="stat-chip-num" id="statThemeCountLink">0</div>
-              <div class="stat-chip-label">테마 분류 <span class="ext-arrow" aria-hidden="true">↗</span></div>
-            </a>
-          </div>
-        </div>
-
-        <div class="deck-controls">
-          <div class="controls-row">
-            <div class="search-box">
-              <span class="search-icon">🔍</span>
-              <input type="text" id="searchInput" placeholder="제목, 내용, 테마, 정량 지표 검색..." />
-            </div>
-            <div class="mode-actions">
-              <div class="view-switcher" role="group" aria-label="보기 방식 선택">
-                <button class="view-btn active" data-view="slideshow">🎞️ 슬라이드쇼</button>
-                <button class="view-btn" data-view="grid">🗂️ 전체 카드</button>
-              </div>
-            </div>
-          </div>
-          <div class="theme-filters" id="themeFilters"></div>
-        </div>
-
-        <!-- Dynamic Slide or Grid Area -->
-        <section id="contentArea"></section>
-      </div>
+    <section id="summaryCard" class="summary-card">
+      <h1 id="dayTitle">불러오는 중...</h1>
+      <p id="daySummary">days/ 폴더에서 오늘까발스 마크다운 데이터를 확인하고 있습니다.</p>
     </section>
 
-    <footer>
-      까발뉴스 (KKABAL NEWS) · <a href="https://github.com/ybcho/kabalstory" target="_blank" rel="noopener noreferrer">ybcho/kabalstory</a> 저장소의 <code>days/</code> 폴더에 <code>.md</code> 파일을 업로드하면 새 날짜 탭이 자동으로 누적됩니다.
-    </footer>
+    <div class="controls">
+      <input id="searchInput" class="search-input" type="search" placeholder="키워드, 제목, 근거 검색..." />
+      <div id="themeChips" class="theme-chips"></div>
+    </div>
+
+    <section id="topicGrid" class="topic-grid"></section>
   </main>
 
   <script>
-    /**
-     * GitHub Pages 저장소 설정 (days/ 폴더에서 일일 .md 파일을 읽어옵니다)
-     */
-    const GITHUB_CONFIG = {
-      owner: 'ybcho',
-      repo: 'kabalstory',
-      branch: 'main',
-      folder: 'days'
-    };
+    (() => {
+      const OWNER = 'ybcho';
+      const REPO = 'kabalstory';
+      const LS_THEME = 'kabal_theme';
+      const LS_READ_IDS = 'kabal_read_alarm_ids';
+      const LS_SOUND = 'kabal_alarm_sound';
+      const LS_LOCAL_ALARMS = 'kabal_local_alarms';
+      const CHANNEL_NAME = 'kabalstory_alarm';
 
-    // 당일 날짜 ISO 문자열 반환 (YYYY-MM-DD, 로컬 기준)
-    function getTodayIsoDate() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
+      const $ = (id) => document.getElementById(id);
 
-    // YYYY-MM-DD -> 'YYYY년 M월 D일' 변환
-    function formatKoreanDate(dateStr) {
-      if (!dateStr) return '';
-      const m = String(dateStr).trim().match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
-      if (!m) return '';
-      return `${m[1]}년 ${parseInt(m[2], 10)}월 ${parseInt(m[3], 10)}일`;
-    }
+      let notifications = [];
+      let knownIds = new Set();
+      let initialAlarmLoaded = false;
+      let availableFiles = [];
+      let activeFilename = '';
+      let activeItems = [];
+      let activeThemeFilter = '전체';
 
-    // 문자열에서 YYYY-MM-DD 형식 날짜 추출
-    function extractIsoDate(str) {
-      if (!str) return '';
-      const m = String(str).trim().match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
-      if (!m) return '';
-      return `${m[1]}-${String(parseInt(m[2], 10)).padStart(2, '0')}-${String(parseInt(m[3], 10)).padStart(2, '0')}`;
-    }
-
-    // 샘플 미리보기 데이터 (days/ 폴더가 비어 있거나 API 조회 실패 시 당일 날짜로 폴백 표시)
-    const SAMPLE_TODAY_ISO = getTodayIsoDate();
-    const SAMPLE_MARKDOWN_FILES = [
-      {
-        filename: `${SAMPLE_TODAY_ISO}.md`,
-        content: `---
-day: ${formatKoreanDate(SAMPLE_TODAY_ISO)}
-date: ${SAMPLE_TODAY_ISO}
-summary: 로컬 LLM 실사용 스택, 바이브 코딩 스펙트럼 논쟁, 미 백악관·NSA의 양자내성암호(PQC) 전환 촉구 등 오늘 테크 커뮤니티를 뜨겁게 달군 주요 이슈입니다.
----
-
-## 1. [AI·에이전트] 로컬 LLM 실사용 순위: GPT-OSS-20B·Gemma4-26B·Qwen3.8-27B 3파전
-- **요약**: r/LocalLLaMA에서 개발자들이 실제로 로컬 환경에서 구동하는 주력 모델 조사 결과, 추론 효율이 뛰어난 GPT-OSS-20B, 빠른 응답 속도의 Gemma4-26B, 고난도 작업용 Qwen3.8-27B 조합이 표준 스택으로 자리 잡았습니다.
-- **정량근거**: Reddit r/LocalLLaMA 핵심 스레드 · 댓글 수백 건 돌파
-- **유형**: 고정
-- **링크**: https://www.reddit.com/r/LocalLLaMA/comments/1yhierz/what_local_models_do_you_currently_use_december/
-
-## 2. [개발·인프라] 코딩과 '바이브 코딩(Vibe Coding)' 사이의 스펙트럼 논쟁
-- **요약**: LLM 기반 코드 생성이 일상화되면서 개발자 역할을 '직접 코딩'과 '바이브 코딩'의 이분법으로 나누는 시각에 반박하며, 인간의 통제 수준과 검증 책임에 따른 연속적 스펙트럼으로 이해해야 한다는 글이 GeekNews에서 큰 공감을 얻었습니다.
-- **정량근거**: GeekNews 인기 토픽 (Topic #38410)
-- **유형**: 고정
-- **링크**: https://news.hada.io/topic?id=38410
-
-## 3. [신규: 양자·암호보안] 미 백악관 ONCD·NSA·CISA 공동 성명: "AI의 암호 해독 진전, 양자내성암호(PQC) 전환 서둘러야"
-- **요약**: 미국 국가사이버국장실(ONCD)과 NSA·CISA가 AI 연구 과정에서 현행 공개키 암호 체계의 보안 여유를 줄이는 발견이 공유되었다며 PQC 전환 가속을 촉구하자, ECDSA 256비트 안전성 여부를 둘러싸고 국내외 보안 업계가 술렁였습니다.
-- **정량근거**: GeekNews Topic #38442 · Hacker News · r/artificial 동시 화제
-- **유형**: 신규
-- **링크**: https://news.hada.io/topic?id=38442
-`
+      /* ---------- 유틸 ---------- */
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
       }
-    ];
-
-    // Application State
-    let state = {
-      days: [],
-      activeDayId: '',
-      activeTheme: 'ALL',
-      searchQuery: '',
-      viewMode: 'slideshow', // 'slideshow' | 'grid'
-      currentSlideIndex: 0,
-      slideDirection: 'next', // 'next' | 'prev'
-      autoPlayTimer: null,
-      isAutoPlaying: false,
-      isDemo: false
-    };
-
-    // Resolve GitHub repository config
-    function getRepoConfig() {
-      const host = window.location.hostname;
-      if (host.endsWith('.github.io')) {
-        const detectedOwner = host.replace('.github.io', '');
-        const segments = window.location.pathname.split('/').filter(Boolean);
-        const detectedRepo = segments.length > 0 ? segments[0] : `${detectedOwner}.github.io`;
-        return {
-          owner: GITHUB_CONFIG.owner || detectedOwner,
-          repo: GITHUB_CONFIG.repo || detectedRepo,
-          branch: GITHUB_CONFIG.branch || 'main',
-          folder: GITHUB_CONFIG.folder || 'days'
-        };
+      function safeUrl(url) {
+        if (!url) return '#';
+        if (url.startsWith('./') || url.startsWith('?')) return url;
+        try {
+          const u = new URL(url);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#';
+        } catch { return '#'; }
       }
-      return {
-        owner: GITHUB_CONFIG.owner,
-        repo: GITHUB_CONFIG.repo,
-        branch: GITHUB_CONFIG.branch || 'main',
-        folder: GITHUB_CONFIG.folder || 'days'
-      };
-    }
+      function formatTimeKst(iso) {
+        if (!iso) return '';
+        try {
+          return new Intl.DateTimeFormat('ko-KR', {
+            timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+          }).format(new Date(iso));
+        } catch { return iso; }
+      }
 
-    // Parse daily .md file content
-    function parseDailyMarkdown(rawText, filename) {
-      let text = rawText.replace(/\r\n/g, '\n').trim();
-      let meta = {
-        day: '',
-        week: '',
-        date: '',
-        summary: ''
-      };
+      /* ---------- 테마 ---------- */
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        localStorage.setItem(LS_THEME, t);
+        $('themeToggle').textContent = t === 'dark' ? '☀️ 라이트' : '🌙 다크';
+      }
+      applyTheme(localStorage.getItem(LS_THEME) || 'light');
+      $('themeToggle').addEventListener('click', () => {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
 
-      // Extract YAML frontmatter if present
-      if (text.startsWith('---')) {
-        const endIdx = text.indexOf('\n---', 3);
-        if (endIdx !== -1) {
-          const fmBlock = text.slice(3, endIdx).trim();
-          text = text.slice(endIdx + 4).trim();
-          fmBlock.split('\n').forEach(line => {
-            const colonIdx = line.indexOf(':');
-            if (colonIdx !== -1) {
-              const key = line.slice(0, colonIdx).trim().toLowerCase();
-              const val = line.slice(colonIdx + 1).trim().replace(/^['"]|['"]$/g, '');
-              if (key in meta) meta[key] = val;
-            }
+      /* ---------- 알람 음향 (Web Audio API) ---------- */
+      $('chkAlarmSound').checked = localStorage.getItem(LS_SOUND) !== '0';
+      $('chkAlarmSound').addEventListener('change', () => {
+        localStorage.setItem(LS_SOUND, $('chkAlarmSound').checked ? '1' : '0');
+      });
+
+      function playChime() {
+        if (!$('chkAlarmSound').checked) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [880, 1174.66].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.38);
           });
-        }
+        } catch (_) { /* 자동재생 차단 환경 무시 */ }
       }
 
-      const baseId = filename.replace(/\.md$/i, '');
-      const todayIso = getTodayIsoDate();
-
-      // 파일명에서 날짜 및 회차 추출 (예: 2026-12-17.md, 2026-12-17-2.md)
-      const fileDateMatch = baseId.match(/^(\d{4})[-_.](\d{1,2})[-_.](\d{1,2})(?:[-_.](\d+))?$/);
-      const fileIsoDate = fileDateMatch
-        ? `${fileDateMatch[1]}-${String(parseInt(fileDateMatch[2], 10)).padStart(2, '0')}-${String(parseInt(fileDateMatch[3], 10)).padStart(2, '0')}`
-        : extractIsoDate(baseId);
-      const roundSuffix = fileDateMatch && fileDateMatch[4] ? ` (${fileDateMatch[4]}회차)` : '';
-
-      // 기준 날짜(YYYY-MM-DD) 확정: frontmatter date -> frontmatter day -> frontmatter week -> 파일명 날짜 -> 당일 날짜
-      const resolvedIsoDate =
-        extractIsoDate(meta.date) ||
-        extractIsoDate(meta.day) ||
-        extractIsoDate(meta.week) ||
-        fileIsoDate ||
-        todayIso;
-
-      meta.date = resolvedIsoDate;
-
-      // 표시용 라벨 확정: 'YYYY년 M월 D일' 형식
-      const rawDisplayLabel = meta.day || meta.week;
-      const hasLegacyWeekLabel = /주차/.test(rawDisplayLabel);
-      if (!rawDisplayLabel || hasLegacyWeekLabel) {
-        const formattedDate = formatKoreanDate(resolvedIsoDate) || formatKoreanDate(todayIso);
-        meta.day = `${formattedDate}${roundSuffix}`;
-      } else {
-        const formattedFromLabel = formatKoreanDate(rawDisplayLabel);
-        meta.day = formattedFromLabel ? `${formattedFromLabel}${roundSuffix}` : rawDisplayLabel;
+      /* ---------- 알람 상태 관리 ---------- */
+      function getReadIds() {
+        try { return new Set(JSON.parse(localStorage.getItem(LS_READ_IDS) || '[]')); }
+        catch { return new Set(); }
+      }
+      function saveReadIds(set) {
+        localStorage.setItem(LS_READ_IDS, JSON.stringify([...set].slice(-200)));
       }
 
-      // Parse sections starting with ##
-      const items = [];
-      const blocks = text.split(/\n(?=##\s+)/);
+      function triggerBellAnimation() {
+        const btn = $('alarmBtn');
+        btn.classList.remove('ringing');
+        void btn.offsetWidth;
+        btn.classList.add('ringing');
+      }
 
-      blocks.forEach((block, idx) => {
-        const lines = block.trim().split('\n');
-        const headerLine = lines[0].trim();
-        if (!headerLine.startsWith('## ')) return;
+      function renderAlarms() {
+        const readIds = getReadIds();
+        const unreadCount = notifications.filter((n) => !readIds.has(n.id)).length;
 
-        let rawHeader = headerLine.replace(/^##\s+/, '').trim();
-        let num = items.length + 1;
-        const numMatch = rawHeader.match(/^(\d+)[.)]\s*(.*)$/);
-        if (numMatch) {
-          num = parseInt(numMatch[1], 10);
-          rawHeader = numMatch[2].trim();
+        const badge = $('alarmBadge');
+        if (unreadCount > 0) {
+          badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+          badge.classList.remove('hidden');
+          $('alarmPopupCount').textContent = `미확인 ${unreadCount}건`;
+        } else {
+          badge.classList.add('hidden');
+          $('alarmPopupCount').textContent = '';
         }
 
-        let theme = '기타';
-        let isNewTheme = false;
-        let title = rawHeader;
-
-        const bracketMatch = rawHeader.match(/^\[([^\]]+)\]\s*(.*)$/);
-        if (bracketMatch) {
-          let tagText = bracketMatch[1].trim();
-          title = bracketMatch[2].trim();
-          if (/^신규\s*[:·-]\s*/.test(tagText)) {
-            isNewTheme = true;
-            theme = tagText.replace(/^신규\s*[:·-]\s*/, '').trim();
-          } else {
-            theme = tagText;
-          }
-        }
-
-        let summary = '';
-        let metric = '';
-        let link = '';
-
-        lines.slice(1).forEach(line => {
-          const clean = line.replace(/^[-*]\s+/, '').trim();
-          if (!clean) return;
-
-          const kvMatch = clean.match(/^\*{0,2}(요약|내용|정량근거|정량적\s*선정\s*사유|근거|수치|테마|유형|링크|출처|URL)\*{0,2}\s*:\s*(.*)$/i);
-          if (kvMatch) {
-            const k = kvMatch[1].replace(/\s+/g, '');
-            const v = kvMatch[2].trim();
-            if (k === '요약' || k === '내용') {
-              summary = v;
-            } else if (k.includes('정량') || k === '근거' || k === '수치') {
-              metric = v;
-            } else if (k === '테마') {
-              theme = v;
-            } else if (k === '유형') {
-              if (v.includes('신규')) isNewTheme = true;
-            } else if (k === '링크' || k === '출처' || k.toUpperCase() === 'URL') {
-              const mdLink = v.match(/\[[^\]]*\]\((https?:\/\/[^)]+)\)/);
-              link = mdLink ? mdLink[1] : v;
-            }
-          } else if (!summary && !clean.startsWith('#')) {
-            summary = clean;
-          }
-        });
-
-        items.push({
-          id: `${baseId}-${idx}`,
-          num,
-          theme,
-          isNewTheme,
-          title,
-          summary,
-          metric,
-          link,
-          dayLabel: meta.day,
-          dayId: baseId
-        });
-      });
-
-      return {
-        id: baseId,
-        filename,
-        day: meta.day,
-        date: meta.date,
-        summary: meta.summary || `${meta.day}에 선정된 주요 IT·AI·Tech 바이럴 토픽 모음입니다.`,
-        items
-      };
-    }
-
-    // Fetch single markdown file (relative path first, fallback to raw.githubusercontent.com)
-    async function fetchMarkdownText(fileObj, cfg) {
-      const cacheBust = `t=${Date.now()}`;
-      try {
-        if (window.location.protocol !== 'file:') {
-          const pathName = window.location.pathname.replace(/\/+$/, '');
-          const isInsideTargetFolder = pathName.endsWith(`/${cfg.folder}`);
-          const relPath = isInsideTargetFolder
-            ? `./${encodeURIComponent(fileObj.name)}?${cacheBust}`
-            : `./${cfg.folder}/${encodeURIComponent(fileObj.name)}?${cacheBust}`;
-          const relRes = await fetch(relPath);
-          if (relRes.ok) {
-            return await relRes.text();
-          }
-        }
-      } catch (e) {
-        // Fallback to raw GitHub URL
-      }
-
-      const rawUrl = fileObj.download_url ||
-        `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/${cfg.folder}/${encodeURIComponent(fileObj.name)}?${cacheBust}`;
-      const rawRes = await fetch(rawUrl);
-      if (!rawRes.ok) {
-        throw new Error(`Failed to fetch ${fileObj.name}: ${rawRes.status}`);
-      }
-      return await rawRes.text();
-    }
-
-    // GitHub Contents API에서 days/ 폴더의 .md 목록 조회 (main -> master 폴백 지원)
-    async function fetchMarkdownFileList(cfg) {
-      const branchesToTry = [cfg.branch, cfg.branch === 'main' ? 'master' : 'main'];
-      let lastError = null;
-
-      for (const branchName of branchesToTry) {
-        try {
-          const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.folder}?ref=${branchName}`;
-          const res = await fetch(apiUrl, {
-            headers: { Accept: 'application/vnd.github.v3+json' }
-          });
-          if (res.ok) {
-            const files = await res.json();
-            if (Array.isArray(files)) {
-              cfg.branch = branchName;
-              return files.filter(f => f.type === 'file' && f.name.toLowerCase().endsWith('.md'));
-            }
-          } else {
-            lastError = new Error(`GitHub API HTTP ${res.status} (branch: ${branchName})`);
-          }
-        } catch (err) {
-          lastError = err;
-        }
-      }
-
-      // GitHub API 호출 제한(403) 등 예외 상황 시 최근 14일간 날짜 파일(YYYY-MM-DD.md) 직접 탐색 폴백
-      const probedFiles = [];
-      const now = new Date();
-      for (let offset = 0; offset < 14; offset++) {
-        const d = new Date(now);
-        d.setDate(now.getDate() - offset);
-        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const fname = `${iso}.md`;
-        try {
-          const testUrl = window.location.protocol !== 'file:'
-            ? `./${cfg.folder}/${fname}?t=${Date.now()}`
-            : `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/${cfg.folder}/${fname}?t=${Date.now()}`;
-          const headRes = await fetch(testUrl, { method: 'HEAD' });
-          if (headRes.ok) {
-            probedFiles.push({ name: fname, type: 'file' });
-          }
-        } catch (e) {
-          // Ignore missing date file
-        }
-      }
-
-      if (probedFiles.length > 0) {
-        return probedFiles;
-      }
-
-      if (lastError) throw lastError;
-      return [];
-    }
-
-    // Load markdown files from GitHub repository days/ directory
-    async function loadArchiveData() {
-      const cfg = getRepoConfig();
-      let fetchErrorMsg = '';
-
-      if (cfg.owner && cfg.repo) {
-        try {
-          const mdFiles = await fetchMarkdownFileList(cfg);
-
-          if (mdFiles.length > 0) {
-            const loadedDays = await Promise.all(
-              mdFiles.map(async f => {
-                const mdText = await fetchMarkdownText(f, cfg);
-                return parseDailyMarkdown(mdText, f.name);
-              })
-            );
-
-            loadedDays.sort((a, b) => {
-              const dateDiff = b.date.localeCompare(a.date);
-              if (dateDiff !== 0) return dateDiff;
-              return b.filename.localeCompare(a.filename, undefined, { numeric: true });
-            });
-            state.days = loadedDays;
-            state.isDemo = false;
-            initSelectionFromUrl();
-            renderAll();
-            return;
-          }
-        } catch (err) {
-          fetchErrorMsg = err && err.message ? ` (${err.message})` : '';
-          console.warn('GitHub days 폴더 조회 중 샘플 모드로 전환:', err);
-        }
-      }
-
-      // Fallback to built-in sample when days/ folder is empty
-      state.days = SAMPLE_MARKDOWN_FILES.map(f => parseDailyMarkdown(f.content, f.filename));
-      state.days.sort((a, b) => {
-        const dateDiff = b.date.localeCompare(a.date);
-        if (dateDiff !== 0) return dateDiff;
-        return b.filename.localeCompare(a.filename, undefined, { numeric: true });
-      });
-      state.isDemo = true;
-
-      showBanner(
-        `현재 <a href="https://github.com/${cfg.owner}/${cfg.repo}" target="_blank" rel="noopener noreferrer">${cfg.owner}/${cfg.repo}</a>의 <code>${cfg.folder}/</code> 폴더에 업로드된 <code>.md</code> 파일을 찾지 못해${escapeHtml(fetchErrorMsg)} <strong>샘플 데이터</strong>를 표시하고 있습니다. 일일 <code>.md</code> 파일을 업로드하면 자동으로 실제 아카이브로 전환됩니다.`
-      );
-
-      initSelectionFromUrl();
-      renderAll();
-    }
-
-    function initSelectionFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const requestedDay = params.get('day') || params.get('week');
-      if (requestedDay && (requestedDay === 'ALL' || state.days.some(d => d.id === requestedDay))) {
-        state.activeDayId = requestedDay;
-      } else if (state.days.length > 0) {
-        state.activeDayId = state.days[0].id;
-      }
-    }
-
-    function showBanner(htmlMsg) {
-      const banner = document.getElementById('statusBanner');
-      const text = document.getElementById('statusText');
-      text.innerHTML = htmlMsg;
-      banner.classList.remove('hidden');
-    }
-
-    function getActiveItems() {
-      if (state.activeDayId === 'ALL') {
-        return state.days.flatMap(d => d.items);
-      }
-      const found = state.days.find(d => d.id === state.activeDayId);
-      return found ? found.items : [];
-    }
-
-    function renderDayTabs() {
-      const container = document.getElementById('dayTabs');
-      const totalAll = state.days.reduce((acc, d) => acc + d.items.length, 0);
-
-      let html = state.days
-        .map(d => {
-          const isActive = state.activeDayId === d.id;
-          return `
-            <button
-              class="folder-tab ${isActive ? 'active' : ''}"
-              role="tab"
-              aria-selected="${isActive}"
-              data-day="${escapeHtml(d.id)}"
-            >
-              <span class="tab-icon">${isActive ? '📂' : '📁'}</span>
-              <span>${escapeHtml(d.day)}</span>
-              <span class="count">${d.items.length}</span>
-            </button>
-          `;
-        })
-        .join('');
-
-      if (state.days.length > 1) {
-        const isAllActive = state.activeDayId === 'ALL';
-        html += `
-          <button
-            class="folder-tab ${isAllActive ? 'active' : ''}"
-            role="tab"
-            aria-selected="${isAllActive}"
-            data-day="ALL"
-          >
-            <span class="tab-icon">📚</span>
-            <span>전체 누적</span>
-            <span class="count">${totalAll}</span>
-          </button>
-        `;
-      }
-
-      container.innerHTML = html;
-
-      container.querySelectorAll('.folder-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          stopAutoPlay();
-          state.activeDayId = btn.dataset.day;
-          state.activeTheme = 'ALL';
-          state.currentSlideIndex = 0;
-          state.slideDirection = 'next';
-          updateUrlQuery(state.activeDayId);
-          renderAll();
-          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        });
-      });
-    }
-
-    function updateUrlQuery(dayId) {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.delete('week');
-        url.searchParams.set('day', dayId);
-        window.history.replaceState({}, '', url);
-      } catch (e) {
-        // Ignore on file:// protocol
-      }
-    }
-
-    function renderSummaryCard() {
-      const titleEl = document.getElementById('activeDayTitle');
-      const dateEl = document.getElementById('activeDayDate');
-      const descEl = document.getElementById('activeDayDesc');
-      const totalEl = document.getElementById('statTotalTopics');
-      const themeCountEl = document.getElementById('statThemeCount');
-      const themeCountLinkEl = document.getElementById('statThemeCountLink');
-      const themeStatChip = document.getElementById('themeStatChip');
-      const themeStatLink = document.getElementById('themeStatLink');
-
-      const items = getActiveItems();
-      const uniqueThemes = new Set(items.map(i => i.theme));
-      const isAllTab = state.activeDayId === 'ALL';
-
-      if (isAllTab) {
-        titleEl.textContent = `전체 누적 아카이브 (${state.days.length}일)`;
-        dateEl.textContent = `${state.days[state.days.length - 1]?.date || ''} ~ ${state.days[0]?.date || ''}`;
-        descEl.textContent = '지금까지 발행된 모든 날짜의 IT·AI·Tech 바이럴 주제를 슬라이드쇼로 넘겨보거나 테마별로 필터링할 수 있습니다.';
-      } else {
-        const currentDay = state.days.find(d => d.id === state.activeDayId);
-        if (currentDay) {
-          titleEl.textContent = currentDay.day;
-          dateEl.textContent = `발행 기준일: ${currentDay.date}`;
-          descEl.textContent = currentDay.summary;
-        }
-      }
-
-      totalEl.textContent = items.length;
-      themeCountEl.textContent = uniqueThemes.size;
-      if (themeCountLinkEl) themeCountLinkEl.textContent = uniqueThemes.size;
-
-      if (themeStatChip && themeStatLink) {
-        themeStatChip.style.display = isAllTab ? 'none' : '';
-        themeStatLink.style.display = isAllTab ? 'flex' : 'none';
-        themeStatLink.setAttribute(
-          'aria-label',
-          `테마 분류 ${uniqueThemes.size}개 - 통계 페이지를 새 탭에서 열기`
-        );
-      }
-    }
-
-    function renderThemeFilters() {
-      const container = document.getElementById('themeFilters');
-      const items = getActiveItems();
-
-      const themeMap = new Map();
-      items.forEach(item => {
-        if (!themeMap.has(item.theme)) {
-          themeMap.set(item.theme, { count: 0, isNew: item.isNewTheme });
-        }
-        const entry = themeMap.get(item.theme);
-        entry.count += 1;
-        if (item.isNewTheme) entry.isNew = true;
-      });
-
-      let html = `
-        <button class="theme-pill ${state.activeTheme === 'ALL' ? 'active' : ''}" data-theme="ALL">
-          <span>전체 보기</span>
-          <span class="pill-count">${items.length}</span>
-        </button>
-      `;
-
-      themeMap.forEach((info, themeName) => {
-        const isActive = state.activeTheme === themeName;
-        html += `
-          <button class="theme-pill ${isActive ? 'active' : ''}" data-theme="${escapeHtml(themeName)}">
-            ${info.isNew ? '<span class="pill-new-dot" title="신규 테마"></span>' : ''}
-            <span>${escapeHtml(themeName)}</span>
-            <span class="pill-count">${info.count}</span>
-          </button>
-        `;
-      });
-
-      container.innerHTML = html;
-
-      container.querySelectorAll('.theme-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          stopAutoPlay();
-          state.activeTheme = btn.dataset.theme;
-          state.currentSlideIndex = 0;
-          state.slideDirection = 'next';
-          renderThemeFilters();
-          renderContentArea();
-        });
-      });
-    }
-
-    function getFilteredItems() {
-      const items = getActiveItems();
-      const q = state.searchQuery.trim().toLowerCase();
-
-      return items.filter(item => {
-        const matchesTheme = state.activeTheme === 'ALL' || item.theme === state.activeTheme;
-        if (!matchesTheme) return false;
-        if (!q) return true;
-        return (
-          item.title.toLowerCase().includes(q) ||
-          item.summary.toLowerCase().includes(q) ||
-          item.theme.toLowerCase().includes(q) ||
-          item.metric.toLowerCase().includes(q)
-        );
-      });
-    }
-
-    function goToSlide(index, direction = 'next') {
-      const filtered = getFilteredItems();
-      if (filtered.length === 0) return;
-      const clamped = Math.max(0, Math.min(index, filtered.length - 1));
-      state.currentSlideIndex = clamped;
-      state.slideDirection = direction;
-      renderContentArea();
-    }
-
-    function stepSlide(delta) {
-      const filtered = getFilteredItems();
-      if (filtered.length === 0) return;
-      const nextIdx = state.currentSlideIndex + delta;
-      if (nextIdx < 0 || nextIdx >= filtered.length) return;
-      goToSlide(nextIdx, delta > 0 ? 'next' : 'prev');
-    }
-
-    function toggleAutoPlay() {
-      if (state.isAutoPlaying) {
-        stopAutoPlay();
-        renderContentArea();
-        return;
-      }
-      const filtered = getFilteredItems();
-      if (filtered.length <= 1) return;
-
-      state.isAutoPlaying = true;
-      state.autoPlayTimer = setInterval(() => {
-        const currentList = getFilteredItems();
-        if (currentList.length <= 1) {
-          stopAutoPlay();
+        const listEl = $('alarmList');
+        if (!notifications.length) {
+          listEl.innerHTML = '<div class="alarm-empty">아직 도착한 알람이 없습니다.<br/>매일 오전 6시 발행 완료 시 이곳에 표시됩니다.</div>';
           return;
         }
-        const nextIdx = (state.currentSlideIndex + 1) % currentList.length;
-        state.currentSlideIndex = nextIdx;
-        state.slideDirection = 'next';
-        renderContentArea();
-      }, 6000);
-      renderContentArea();
-    }
 
-    function stopAutoPlay() {
-      if (state.autoPlayTimer) {
-        clearInterval(state.autoPlayTimer);
-        state.autoPlayTimer = null;
-      }
-      state.isAutoPlaying = false;
-    }
-
-    function renderContentArea() {
-      const area = document.getElementById('contentArea');
-      const filtered = getFilteredItems();
-
-      if (filtered.length === 0) {
-        stopAutoPlay();
-        area.innerHTML = `
-          <div class="state-box">
-            <h3>조건에 일치하는 주제가 없습니다</h3>
-            <p>선택한 테마나 검색어를 초기화해 보세요.</p>
-          </div>
-        `;
-        return;
-      }
-
-      if (state.currentSlideIndex >= filtered.length) {
-        state.currentSlideIndex = 0;
-      }
-
-      // Overview Grid View
-      if (state.viewMode === 'grid') {
-        area.innerHTML = `
-          <div class="cards-grid">
-            ${filtered
-              .map(
-                (item, idx) => `
-              <article class="topic-card" data-slide-idx="${idx}">
-                <div>
-                  <div class="card-top">
-                    <span class="card-num">#${String(idx + 1).padStart(2, '0')}</span>
-                    <div class="badges-wrap">
-                      ${state.activeDayId === 'ALL' ? `<span class="day-mini-badge">${escapeHtml(item.dayLabel)}</span>` : ''}
-                      <span class="theme-badge ${item.isNewTheme ? 'is-new' : ''}">
-                        ${item.isNewTheme ? 'NEW · ' : ''}${escapeHtml(item.theme)}
-                      </span>
-                    </div>
-                  </div>
-                  <h3 class="card-title">${escapeHtml(item.title)}</h3>
-                  <p class="card-summary">${escapeHtml(item.summary)}</p>
+        listEl.innerHTML = notifications.map((n) => {
+          const isUnread = !readIds.has(n.id);
+          const srcLabel = n.source === 'github-actions' ? '06:00 자동' : n.source === 'kabalgent-web' ? '웹 실행' : '알림';
+          return `
+            <div class="alarm-item ${isUnread ? 'unread' : ''}" data-alarm-id="${escapeHtml(n.id)}" data-alarm-file="${escapeHtml(n.filename || '')}" data-alarm-url="${escapeHtml(n.url || '')}">
+              <span class="alarm-dot"></span>
+              <div style="min-width:0; flex:1;">
+                <div class="alarm-item-title">${escapeHtml(n.title || '오늘까발스 완료')}</div>
+                <div class="alarm-item-msg">${escapeHtml(n.message || n.summary || '')}</div>
+                <div class="alarm-item-meta">
+                  <span class="src-tag">${escapeHtml(srcLabel)}</span>
+                  <span>${escapeHtml(formatTimeKst(n.createdAt))}</span>
                 </div>
-                <div class="card-footer">
-                  ${item.metric ? `<div class="card-metric-compact">📊 ${escapeHtml(item.metric)}</div>` : ''}
-                  <div class="card-actions-row">
-                    <span class="open-slide-mini">슬라이드로 보기 →</span>
-                    ${
-                      item.link
-                        ? `<a class="source-link-mini" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">원문 ↗</a>`
-                        : ''
-                    }
-                  </div>
-                </div>
-              </article>
-            `
-              )
-              .join('')}
-          </div>
-        `;
+              </div>
+            </div>
+          `;
+        }).join('');
 
-        area.querySelectorAll('.topic-card').forEach(card => {
-          card.addEventListener('click', () => {
-            const targetIdx = parseInt(card.dataset.slideIdx, 10);
-            state.viewMode = 'slideshow';
-            document.querySelectorAll('.view-btn').forEach(b => {
-              b.classList.toggle('active', b.dataset.view === 'slideshow');
-            });
-            goToSlide(targetIdx, 'next');
+        listEl.querySelectorAll('.alarm-item').forEach((el) => {
+          el.addEventListener('click', () => {
+            const id = el.dataset.alarmId;
+            const file = el.dataset.alarmFile;
+            const url = el.dataset.alarmUrl;
+            const set = getReadIds();
+            set.add(id);
+            saveReadIds(set);
+            renderAlarms();
+            closeAlarmPopup();
+
+            if (file && availableFiles.some((f) => f.filename === file)) {
+              const key = file.replace(/\.md$/, '');
+              history.pushState(null, '', `?day=${encodeURIComponent(key)}`);
+              loadDayMarkdown(file);
+            } else if (url) {
+              window.location.href = safeUrl(url);
+            }
           });
         });
-        return;
       }
 
-      // Default: Interactive Slideshow View
-      const idx = state.currentSlideIndex;
-      const total = filtered.length;
-      const item = filtered[idx];
-      const progressPct = ((idx + 1) / total) * 100;
-      const animClass = state.slideDirection === 'prev' ? 'anim-prev' : 'anim-next';
+      async function loadNotifications() {
+        let remote = [];
+        try {
+          const res = await fetch(`./data/notifications.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) remote = data;
+          }
+        } catch (_) { /* ignore */ }
 
-      area.innerHTML = `
-        <div class="slideshow-wrapper">
-          <div class="slideshow-stage-container">
-            <button
-              class="side-nav-arrow prev"
-              id="sidePrevBtn"
-              ${idx === 0 ? 'disabled' : ''}
-              title="이전 슬라이드 (←)"
-              aria-label="이전 슬라이드"
-            >‹</button>
+        // 같은 브라우저의 kabalgent.html에서 방금 보낸 로컬 즉시 알람 병합
+        let local = [];
+        try {
+          const raw = JSON.parse(localStorage.getItem(LS_LOCAL_ALARMS) || '[]');
+          if (Array.isArray(raw)) local = raw;
+        } catch (_) { /* ignore */ }
 
-            <article class="slide-card" id="activeSlideCard">
-              <div class="slide-progress-track">
-                <div class="slide-progress-fill" style="width: ${progressPct}%;"></div>
-              </div>
+        const map = new Map();
+        for (const item of [...local, ...remote]) {
+          if (item && item.id && !map.has(item.id)) map.set(item.id, item);
+        }
+        notifications = [...map.values()].sort((a, b) =>
+          String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+        );
 
-              <div class="slide-inner ${animClass}">
-                <div class="slide-top-bar">
-                  <div class="slide-badges-left">
-                    <span class="slide-counter-badge">SLIDE ${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
-                    <span class="theme-badge ${item.isNewTheme ? 'is-new' : ''}">
-                      ${item.isNewTheme ? 'NEW · ' : ''}${escapeHtml(item.theme)}
-                    </span>
-                    ${state.activeDayId === 'ALL' ? `<span class="day-mini-badge">${escapeHtml(item.dayLabel)}</span>` : ''}
-                  </div>
-                  <div class="slide-tools-right">
-                    <button class="autoplay-btn ${state.isAutoPlaying ? 'playing' : ''}" id="autoPlayToggleBtn" type="button">
-                      ${state.isAutoPlaying ? '⏸ 일시정지' : '▶ 자동재생'}
-                    </button>
-                  </div>
-                </div>
+        const readIds = getReadIds();
+        let hasNewUnread = false;
+        for (const n of notifications) {
+          if (!knownIds.has(n.id) && !readIds.has(n.id)) hasNewUnread = true;
+          knownIds.add(n.id);
+        }
+        renderAlarms();
+        if (hasNewUnread) {
+          triggerBellAnimation();
+          if (initialAlarmLoaded) playChime();
+        }
+        initialAlarmLoaded = true;
+      }
 
-                <div class="slide-body">
-                  <h3 class="slide-headline">${escapeHtml(item.title)}</h3>
-                  <p class="slide-description">${escapeHtml(item.summary)}</p>
-                </div>
+      /* ---------- 팝업 열기/닫기 ---------- */
+      function toggleAlarmPopup() {
+        const isHidden = $('alarmPopup').classList.toggle('hidden');
+        $('alarmBtn').setAttribute('aria-expanded', String(!isHidden));
+      }
+      function closeAlarmPopup() {
+        $('alarmPopup').classList.add('hidden');
+        $('alarmBtn').setAttribute('aria-expanded', 'false');
+      }
 
-                <div class="slide-bottom">
-                  ${item.metric ? `<div class="metric-pill">📊 ${escapeHtml(item.metric)}</div>` : '<div></div>'}
-                  ${
-                    item.link
-                      ? `<a class="slide-cta-btn" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
-                          <span>원문 및 커뮤니티 토론 바로가기</span>
-                          <span>↗</span>
-                        </a>`
-                      : ''
-                  }
-                </div>
-              </div>
-            </article>
+      $('alarmBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleAlarmPopup();
+      });
+      $('alarmPopup').addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', closeAlarmPopup);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAlarmPopup(); });
 
-            <button
-              class="side-nav-arrow next"
-              id="sideNextBtn"
-              ${idx >= total - 1 ? 'disabled' : ''}
-              title="다음 슬라이드 (→)"
-              aria-label="다음 슬라이드"
-            >›</button>
-          </div>
+      $('btnMarkAllRead').addEventListener('click', () => {
+        const set = getReadIds();
+        notifications.forEach((n) => set.add(n.id));
+        saveReadIds(set);
+        renderAlarms();
+      });
+      $('btnRefreshAlarm').addEventListener('click', async () => {
+        await loadNotifications();
+        await loadDayList();
+      });
 
-          <div class="slideshow-controls-footer">
-            <div class="nav-bar-row">
-              <button class="nav-step-btn" id="footerPrevBtn" ${idx === 0 ? 'disabled' : ''}>
-                <span>◀</span>
-                <span>이전 슬라이드</span>
-              </button>
-              <span class="slide-hint-text">키보드 좌우 방향키(← / →) 또는 터치 스와이프로 슬라이드를 넘길 수 있습니다</span>
-              <button class="nav-step-btn" id="footerNextBtn" ${idx >= total - 1 ? 'disabled' : ''}>
-                <span>다음 슬라이드</span>
-                <span>▶</span>
-              </button>
-            </div>
-
-            <div class="filmstrip-track" id="filmstripTrack" aria-label="슬라이드 번호 빠른 이동">
-              ${filtered
-                .map(
-                  (slideItem, sIdx) => `
-                <button
-                  class="filmstrip-item ${sIdx === idx ? 'active' : ''}"
-                  data-slide-idx="${sIdx}"
-                  title="${escapeHtml(slideItem.title)}"
-                >
-                  ${slideItem.isNewTheme ? '<span class="new-indicator"></span>' : ''}
-                  <span>${String(sIdx + 1).padStart(2, '0')}</span>
-                </button>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-        </div>
-      `;
-
-      // Bind Slide Controls
-      const prevHandler = () => {
-        stopAutoPlay();
-        stepSlide(-1);
-      };
-      const nextHandler = () => {
-        stopAutoPlay();
-        stepSlide(1);
-      };
-
-      document.getElementById('sidePrevBtn')?.addEventListener('click', prevHandler);
-      document.getElementById('sideNextBtn')?.addEventListener('click', nextHandler);
-      document.getElementById('footerPrevBtn')?.addEventListener('click', prevHandler);
-      document.getElementById('footerNextBtn')?.addEventListener('click', nextHandler);
-      document.getElementById('autoPlayToggleBtn')?.addEventListener('click', toggleAutoPlay);
-
-      area.querySelectorAll('.filmstrip-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          stopAutoPlay();
-          const targetIdx = parseInt(btn.dataset.slideIdx, 10);
-          goToSlide(targetIdx, targetIdx >= state.currentSlideIndex ? 'next' : 'prev');
+      // 다른 탭(kabalgent.html)에서 실시간 알람 수신
+      if (typeof BroadcastChannel !== 'undefined') {
+        const ch = new BroadcastChannel(CHANNEL_NAME);
+        ch.addEventListener('message', (ev) => {
+          if (ev.data && ev.data.type === 'NEW_ALARM') {
+            loadNotifications();
+            triggerBellAnimation();
+            playChime();
+          }
         });
-      });
+      }
+      // 60초마다 자동 알람 폴링 (매일 오전 6시 GitHub Actions 완료 감지)
+      setInterval(loadNotifications, 60000);
 
-      // Keep active filmstrip item visible
-      const activePill = area.querySelector('.filmstrip-item.active');
-      activePill?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      /* ---------- 일일 아카이브(.md) 로딩 & 파싱 ---------- */
+      function parseMarkdown(md) {
+        let day = '', date = '', summary = '';
+        let body = md;
+        const fm = md.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
+        if (fm) {
+          body = md.slice(fm[0].length);
+          const dm = fm[1].match(/^day:\s*(.+)$/m);
+          const dtm = fm[1].match(/^date:\s*(.+)$/m);
+          const sm = fm[1].match(/^summary:\s*(.+)$/m);
+          if (dm) day = dm[1].trim().replace(/^["']|["']$/g, '');
+          if (dtm) date = dtm[1].trim().replace(/^["']|["']$/g, '');
+          if (sm) summary = sm[1].trim().replace(/^["']|["']$/g, '');
+        }
+        const items = [];
+        for (const sec of body.split(/(?=^##\s+\d+\.)/gm)) {
+          const h = sec.match(/^##\s+(\d+)\.\s*(?:\[([^\]]+)\])?\s*(.+)$/m);
+          if (!h) continue;
+          const themeRaw = (h[2] || '일반').trim();
+          const isNew = themeRaw.startsWith('신규:') || /-\s+\*\*유형\*\*:\s*신규/.test(sec);
+          const theme = themeRaw.replace(/^신규:\s*/, '').trim();
+          const sumM = sec.match(/^-\s+\*\*요약\*\*:\s*(.+)$/m);
+          const evM = sec.match(/^-\s+\*\*정량근거\*\*:\s*(.+)$/m);
+          const lkM = sec.match(/^-\s+\*\*링크\*\*:\s*(https?:\/\/\S+)/m);
+          items.push({
+            num: Number(h[1]),
+            theme,
+            isNew,
+            title: h[3].trim(),
+            summary: sumM ? sumM[1].trim() : '',
+            evidence: evM ? evM[1].trim() : '',
+            link: lkM ? lkM[1].trim() : ''
+          });
+        }
+        return { day, date, summary, items };
+      }
 
-      // Touch Swipe Support for Smartphone & Tablet
-      const slideCard = document.getElementById('activeSlideCard');
-      if (slideCard) {
-        let touchStartX = 0;
-        let touchStartY = 0;
+      async function loadDayList() {
+        availableFiles = [];
+        // 1순위: days/manifest.json (GitHub API 속도 제한 회피)
+        try {
+          const res = await fetch(`./days/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const list = await res.json();
+            if (Array.isArray(list) && list.length) availableFiles = list;
+          }
+        } catch (_) { /* fallback */ }
 
-        slideCard.addEventListener(
-          'touchstart',
-          e => {
-            touchStartX = e.changedTouches[0].clientX;
-            touchStartY = e.changedTouches[0].clientY;
-          },
-          { passive: true }
-        );
-
-        slideCard.addEventListener(
-          'touchend',
-          e => {
-            const dx = e.changedTouches[0].clientX - touchStartX;
-            const dy = e.changedTouches[0].clientY - touchStartY;
-            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-              stopAutoPlay();
-              if (dx < 0) {
-                stepSlide(1);
-              } else {
-                stepSlide(-1);
-              }
+        // 2순위: GitHub Contents API
+        if (!availableFiles.length) {
+          try {
+            const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/days`);
+            if (res.ok) {
+              const items = await res.json();
+              availableFiles = items
+                .filter((it) => it.type === 'file' && it.name.endsWith('.md'))
+                .sort((a, b) => b.name.localeCompare(a.name))
+                .map((it) => ({ filename: it.name, date: it.name.replace(/\.md$/, '') }));
             }
-          },
-          { passive: true }
-        );
+          } catch (_) { /* ignore */ }
+        }
+
+        const tabs = $('dayTabs');
+        if (!availableFiles.length) {
+          tabs.innerHTML = '';
+          $('dayTitle').textContent = '아직 발행된 일일 아카이브가 없습니다';
+          $('daySummary').innerHTML = '우측 상단 <strong>🤖 에이전트</strong> 버튼을 눌러 첫 오늘까발스를 발행해보세요.';
+          $('topicGrid').innerHTML = '<div class="empty-state" style="grid-column:1/-1;">days/ 폴더에 YYYY-MM-DD.md 파일이 추가되면 자동으로 표시됩니다.</div>';
+          return;
+        }
+
+        const qDay = new URLSearchParams(window.location.search).get('day');
+        let initial = availableFiles[0].filename;
+        if (qDay) {
+          const matched = availableFiles.find((f) => f.filename === `${qDay}.md` || f.date === qDay);
+          if (matched) initial = matched.filename;
+        }
+
+        renderDayTabs(initial);
+        await loadDayMarkdown(initial);
       }
-    }
 
-    function renderAll() {
-      renderDayTabs();
-      renderSummaryCard();
-      renderThemeFilters();
-      renderContentArea();
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    // Global Event Listeners
-    document.getElementById('searchInput').addEventListener('input', e => {
-      stopAutoPlay();
-      state.searchQuery = e.target.value;
-      state.currentSlideIndex = 0;
-      renderContentArea();
-    });
-
-    document.querySelectorAll('.view-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        stopAutoPlay();
-        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.viewMode = btn.dataset.view;
-        renderContentArea();
-      });
-    });
-
-    document.getElementById('closeBannerBtn').addEventListener('click', () => {
-      document.getElementById('statusBanner').classList.add('hidden');
-    });
-
-    // Folder Tabs Horizontal Scroll Buttons
-    document.getElementById('tabScrollLeftBtn').addEventListener('click', () => {
-      document.getElementById('dayTabs').scrollBy({ left: -240, behavior: 'smooth' });
-    });
-
-    document.getElementById('tabScrollRightBtn').addEventListener('click', () => {
-      document.getElementById('dayTabs').scrollBy({ left: 240, behavior: 'smooth' });
-    });
-
-    // PC Keyboard Left / Right Navigation
-    document.addEventListener('keydown', e => {
-      if (state.viewMode !== 'slideshow') return;
-      const activeTag = document.activeElement?.tagName;
-      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
-
-      if (e.key === 'ArrowLeft') {
-        stopAutoPlay();
-        stepSlide(-1);
-      } else if (e.key === 'ArrowRight') {
-        stopAutoPlay();
-        stepSlide(1);
+      function renderDayTabs(selectedFilename) {
+        $('dayTabs').innerHTML = availableFiles.map((f) => {
+          const label = f.day || f.date || f.filename.replace(/\.md$/, '');
+          return `<button class="day-tab ${f.filename === selectedFilename ? 'active' : ''}" type="button" data-file="${escapeHtml(f.filename)}">${escapeHtml(label)}</button>`;
+        }).join('');
+        $('dayTabs').querySelectorAll('.day-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fname = btn.dataset.file;
+            history.pushState(null, '', `?day=${encodeURIComponent(fname.replace(/\.md$/, ''))}`);
+            loadDayMarkdown(fname);
+          });
+        });
       }
-    });
 
-    // Dark Mode Toggle
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      themeToggleBtn.textContent = theme === 'dark' ? '☀️ 라이트모드' : '🌙 다크모드';
-      localStorage.setItem('kkabal-theme', theme);
-    }
+      async function loadDayMarkdown(filename) {
+        activeFilename = filename;
+        activeThemeFilter = '전체';
+        renderDayTabs(filename);
+        try {
+          const res = await fetch(`./days/${encodeURIComponent(filename)}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          const parsed = parseMarkdown(text);
+          activeItems = parsed.items;
+          $('dayTitle').textContent = parsed.day || filename.replace(/\.md$/, '');
+          $('daySummary').textContent = parsed.summary || '';
+          renderThemeChips();
+          renderTopics();
+        } catch (err) {
+          $('dayTitle').textContent = filename;
+          $('daySummary').textContent = `파일을 불러오지 못했습니다 (${err.message}).`;
+          $('topicGrid').innerHTML = '';
+        }
+      }
 
-    const savedTheme = localStorage.getItem('kkabal-theme') ||
-      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    applyTheme(savedTheme);
+      function renderThemeChips() {
+        const themes = ['전체', ...new Set(activeItems.map((it) => it.theme))];
+        $('themeChips').innerHTML = themes.map((t) =>
+          `<button class="chip ${t === activeThemeFilter ? 'active' : ''}" type="button" data-theme-chip="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+        ).join('');
+        $('themeChips').querySelectorAll('.chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeThemeFilter = btn.dataset.themeChip;
+            renderThemeChips();
+            renderTopics();
+          });
+        });
+      }
 
-    themeToggleBtn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
-      applyTheme(current === 'dark' ? 'light' : 'dark');
-    });
+      function renderTopics() {
+        const q = $('searchInput').value.trim().toLowerCase();
+        const filtered = activeItems.filter((it) => {
+          if (activeThemeFilter !== '전체' && it.theme !== activeThemeFilter) return false;
+          if (!q) return true;
+          return `${it.title} ${it.summary} ${it.evidence} ${it.theme}`.toLowerCase().includes(q);
+        });
+        if (!filtered.length) {
+          $('topicGrid').innerHTML = '<div class="empty-state" style="grid-column:1/-1;">조건에 맞는 주제가 없습니다.</div>';
+          return;
+        }
+        $('topicGrid').innerHTML = filtered.map((it) => `
+          <article class="topic-card">
+            <div class="topic-head">
+              <span class="badge ${it.isNew ? 'new' : ''}">${it.isNew ? '신규 · ' : ''}${escapeHtml(it.theme)}</span>
+              <span style="font-size:12px; color:var(--text-muted); font-weight:700;">#${it.num}</span>
+            </div>
+            <h2 class="topic-title">${escapeHtml(it.title)}</h2>
+            <p class="topic-summary">${escapeHtml(it.summary)}</p>
+            <div class="topic-footer">
+              <span class="evidence">📊 ${escapeHtml(it.evidence)}</span>
+              ${it.link ? `<a href="${safeUrl(it.link)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>` : ''}
+            </div>
+          </article>
+        `).join('');
+      }
 
-    // Boot
-    loadArchiveData();
+      $('searchInput').addEventListener('input', renderTopics);
+
+      loadNotifications();
+      loadDayList();
+    })();
   </script>
 </body>
 </html>
