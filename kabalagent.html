@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kabalgent · 오늘까발스 자동 발행 에이전트</title>
+  <title>kabalagent · 오늘까발스 자동 발행 에이전트</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -415,7 +415,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span>🤖 Kabalgent</span>
+        <span>🤖 kabalagent</span>
         <span class="brand-badge">오늘까발스 에이전트</span>
       </div>
       <div class="header-actions">
@@ -443,7 +443,7 @@
 
         <div class="row" style="margin-bottom: 14px;">
           <a id="ghAuthLink" class="btn-link btn-blue" target="_blank" rel="noopener noreferrer"
-             href="https://github.com/settings/personal-access-tokens/new?name=kabalgent-ybcho&target_name=ybcho&expires_in=90&contents=write&actions=write&description=Kabalgent+auto+save+days+md+and+trigger+6AM+workflow">
+             href="https://github.com/settings/personal-access-tokens/new?name=kabalagent-ybcho&target_name=ybcho&expires_in=90&contents=write&actions=write&description=kabalagent+auto+save+days+md+and+trigger+6AM+workflow">
             🔑 GitHub 권한 부여 페이지 열기
           </a>
           <span style="font-size:12px; color:var(--text-muted);">
@@ -489,7 +489,7 @@
               <button id="btnOAuthLogin" class="btn-ghost btn-sm" type="button">OAuth 이동</button>
             </div>
             <p class="muted" style="margin-top:6px;">
-              프록시 콜백이 <code>kabalgent.html#token=ACCESS_TOKEN</code> 형식으로 돌려보내면 자동으로 토큰을 인식해 연결합니다.
+              프록시 콜백이 <code>kabalagent.html#token=ACCESS_TOKEN</code> 형식으로 돌려보내면 자동으로 토큰을 인식해 연결합니다.
             </p>
           </div>
         </details>
@@ -550,7 +550,7 @@
           </p>
           <div class="field">
             <label for="workflowFile">워크플로우 파일명</label>
-            <input id="workflowFile" type="text" value="daily-kabalgent.yml" />
+            <input id="workflowFile" type="text" value="daily-kabalagent.yml" />
           </div>
           <div class="row">
             <a class="btn-link btn-ghost btn-sm" target="_blank" rel="noopener"
@@ -650,7 +650,7 @@
         <button id="btnRefreshRuns" class="btn-ghost btn-sm" type="button">🔄 이력 새로고침</button>
       </div>
       <p class="muted">
-        GitHub Actions(<code>.github/workflows/daily-kabalgent.yml</code>)가 매일 <strong>06:00 KST (UTC 21:00)</strong>에 실행되어
+        GitHub Actions(<code>.github/workflows/daily-kabalagent.yml</code>)가 매일 <strong>06:00 KST (UTC 21:00)</strong>에 실행되어
         PC를 꺼두어도 자동 저장 및 알람을 울립니다.
       </p>
       <div style="overflow-x:auto;">
@@ -813,8 +813,8 @@
       function updateAuthLink() {
         const owner = $('ghOwner').value.trim() || 'ybcho';
         const repo = $('ghRepo').value.trim() || 'kabalstory';
-        const desc = encodeURIComponent(`Kabalgent auto-save to ${owner}/${repo} days/ and trigger 6AM workflow`);
-        $('ghAuthLink').href = `https://github.com/settings/personal-access-tokens/new?name=kabalgent-${encodeURIComponent(owner)}&target_name=${encodeURIComponent(owner)}&expires_in=90&contents=write&actions=write&description=${desc}`;
+        const desc = encodeURIComponent(`kabalagent auto-save to ${owner}/${repo} days/ and trigger 6AM workflow`);
+        $('ghAuthLink').href = `https://github.com/settings/personal-access-tokens/new?name=kabalagent-${encodeURIComponent(owner)}&target_name=${encodeURIComponent(owner)}&expires_in=90&contents=write&actions=write&description=${desc}`;
       }
       $('ghOwner').addEventListener('input', updateAuthLink);
       $('ghRepo').addEventListener('input', updateAuthLink);
@@ -1260,7 +1260,7 @@ summary: "안녕하세요 까발스 여러분, ..." (2~3문장 오늘의 핵심 
         await githubPutFile(
           `days/${targetFilename}`,
           mdText,
-          `chore(kabalgent): add ${targetFilename} (${parsed.items.length} topics)`
+          `chore(kabalagent): add ${targetFilename} (${parsed.items.length} topics)`
         );
         log(`GitHub 저장 완료: days/${targetFilename}`, 'OK');
 
@@ -1285,7 +1285,7 @@ summary: "안녕하세요 까발스 여러분, ..." (2~3문장 오늘의 핵심 
         await githubPutFile(
           'days/manifest.json',
           JSON.stringify(manifest, null, 2),
-          `chore(kabalgent): update days/manifest.json for ${targetFilename}`
+          `chore(kabalagent): update days/manifest.json for ${targetFilename}`
         );
         log('days/manifest.json 갱신 완료', 'OK');
 
@@ -1400,7 +1400,7 @@ summary: "안녕하세요 까발스 여러분, ..." (2~3문장 오늘의 핵심 
           // Step 4 & 5: GitHub 저장 및 알람 발송
           setStep(4, 'active');
           setStep(5, 'active');
-          await saveAndNotify(lastGeneratedMd, lastFilename, parsed, currentMode === 'manual' ? 'kabalgent-manual' : 'kabalgent-web');
+          await saveAndNotify(lastGeneratedMd, lastFilename, parsed, currentMode === 'manual' ? 'kabalagent-manual' : 'kabalagent-web');
           setStep(4, 'done');
           setStep(5, 'done');
 
@@ -1430,7 +1430,7 @@ summary: "안녕하세요 까발스 여러분, ..." (2~3문장 오늘의 핵심 
         $('btnRetryPush').disabled = true;
         try {
           const parsed = parseKabalMarkdown(lastGeneratedMd);
-          await saveAndNotify(lastGeneratedMd, lastFilename, parsed, 'kabalgent-retry');
+          await saveAndNotify(lastGeneratedMd, lastFilename, parsed, 'kabalagent-retry');
           $('btnRetryPush').classList.add('hidden');
           setStep(4, 'done');
           setStep(5, 'done');
@@ -1444,7 +1444,7 @@ summary: "안녕하세요 까발스 여러분, ..." (2~3문장 오늘의 핵심 
       /* ---------- GitHub Actions 원격 실행 ---------- */
       async function runRemoteGitHubAction() {
         const { owner, repo, branch } = getGhConfig();
-        const wf = $('workflowFile').value.trim() || 'daily-kabalgent.yml';
+        const wf = $('workflowFile').value.trim() || 'daily-kabalagent.yml';
         $('btnRunNow').disabled = true;
         resetSteps();
         setStep(1, 'active');
@@ -1475,12 +1475,12 @@ summary: "안녕하세요 까발스 여러분, ..." (2~3문장 오늘의 핵심 
       /* ---------- 최근 실행 이력 조회 ---------- */
       async function fetchWorkflowRuns() {
         const { owner, repo } = getGhConfig();
-        const wf = $('workflowFile').value.trim() || 'daily-kabalgent.yml';
+        const wf = $('workflowFile').value.trim() || 'daily-kabalagent.yml';
         const tbody = $('runsTableBody');
         try {
           const res = await ghFetch(`/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(wf)}/runs?per_page=8`);
           if (res.status === 404) {
-            tbody.innerHTML = '<tr><td colspan="5" class="muted">아직 워크플로우 파일이 등록되지 않았습니다. (.github/workflows/daily-kabalgent.yml 추가 필요)</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="muted">아직 워크플로우 파일이 등록되지 않았습니다. (.github/workflows/daily-kabalagent.yml 추가 필요)</td></tr>';
             return;
           }
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
