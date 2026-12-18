@@ -1,0 +1,15 @@
+[
+  {
+    "id": "notif-welcome-init",
+    "date": "2026-12-19",
+    "day": "2026년 12월 19일",
+    "filename": "",
+    "title": "까발스 에이전트 알람 시스템 연결 완료",
+    "message": "매일 오전 6시(KST) 자동 발행 또는 kabalgent.html 실행이 완료되면 이곳에 새 알람이 표시됩니다.",
+    "summary": "",
+    "count": 0,
+    "source": "system",
+    "createdAt": "2026-12-19T08:41:00+09:00",
+    "url": "./kabalagent.html"
+  }
+]
