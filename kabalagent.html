@@ -1062,55 +1062,80 @@ summary: "안녕하세요 까발스 여러분, ..." (2~3문장 오늘의 핵심 
       }
 
       async function callGemini(promptText) {
-        const apiKey = $('geminiKey').value.trim();
-        if (!apiKey) throw new Error('Gemini API Key를 입력해주세요.');
-        const modelSel = $('geminiModel').value;
-        const model = modelSel === 'custom' ? $('customModel').value.trim() : modelSel;
-        if (!model) throw new Error('모델 ID를 입력해주세요.');
+  const apiKey = $('geminiKey').value.trim();
+  if (!apiKey) throw new Error('Gemini API Key를 입력해주세요.');
+  const modelSel = $('geminiModel').value;
+  const model = modelSel === 'custom' ? $('customModel').value.trim() : modelSel;
+  if (!model) throw new Error('모델 ID를 입력해주세요.');
 
-        if ($('saveGeminiKey').checked) {
-          localStorage.setItem(LS_GEMINI_KEY, apiKey);
-        } else {
-          localStorage.removeItem(LS_GEMINI_KEY);
+  if ($('saveGeminiKey').checked) {
+    localStorage.setItem(LS_GEMINI_KEY, apiKey);
+  } else {
+    localStorage.removeItem(LS_GEMINI_KEY);
+  }
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey
+    },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: promptText }] }],
+      tools: [{ google_search: {} }],
+      generationConfig: { temperature: 0.55 }
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    let detailHint = '';
+
+    if (res.status === 429) {
+      try {
+        const parsedErr = JSON.parse(errText);
+        const details = parsedErr?.error?.details || [];
+        const quotaInfo = details.find((d) => Array.isArray(d.violations));
+        const retryInfo = details.find((d) => d.retryDelay);
+
+        if (quotaInfo?.violations?.length) {
+          const vLines = quotaInfo.violations.map((v) =>
+            `• metric=${v.quotaMetric || '-'} | id=${v.quotaId || '-'} | value=${v.quotaValue ?? '-'}`
+          ).join('\n');
+          const isZeroLimit = quotaInfo.violations.some((v) => String(v.quotaValue) === '0');
+          detailHint = `\n[429 진단]\n${vLines}\n` +
+            (isZeroLimit
+              ? '→ 할당량이 0입니다. 무료 티어 미지원 모델이거나 google_search 그라운딩에 결제 계정(Billing)이 필요합니다.'
+              : '→ 현재 요금제의 분당/일일 요청 또는 토큰 한도를 초과했습니다.');
         }
-
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: promptText }] }],
-            tools: [{ google_search: {} }],
-            generationConfig: { temperature: 0.55 }
-          })
-        });
-
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`Gemini API 오류 (HTTP ${res.status}): ${errText.slice(0, 300)}`);
+        if (retryInfo?.retryDelay) {
+          detailHint += `\n→ 권장 재시도 대기 시간: ${retryInfo.retryDelay}`;
         }
+      } catch { /* JSON 파싱 실패 시 원문 그대로 출력 */ }
+    }
 
-        const data = await res.json();
-        const cand = data.candidates && data.candidates[0];
-        if (!cand || !cand.content || !cand.content.parts) {
-          throw new Error('Gemini 응답이 비어 있습니다.');
-        }
+    throw new Error(`Gemini API 오류 (HTTP ${res.status}, model=${model})${detailHint}\n${errText}`);
+  }
 
-        const text = cand.content.parts.map((p) => p.text || '').join('\n').trim();
-        const chunks = [];
-        const gm = cand.groundingMetadata;
-        if (gm && Array.isArray(gm.groundingChunks)) {
-          for (const ch of gm.groundingChunks) {
-            if (ch.web && ch.web.uri) {
-              chunks.push({ title: ch.web.title || ch.web.uri, uri: ch.web.uri });
-            }
-          }
-        }
-        return { text, chunks, model };
+  const data = await res.json();
+  const cand = data.candidates && data.candidates[0];
+  if (!cand || !cand.content || !cand.content.parts) {
+    throw new Error('Gemini 응답이 비어 있습니다.');
+  }
+
+  const text = cand.content.parts.map((p) => p.text || '').join('\n').trim();
+  const chunks = [];
+  const gm = cand.groundingMetadata;
+  if (gm && Array.isArray(gm.groundingChunks)) {
+    for (const ch of gm.groundingChunks) {
+      if (ch.web && ch.web.uri) {
+        chunks.push({ title: ch.web.title || ch.web.uri, uri: ch.web.uri });
       }
+    }
+  }
+  return { text, chunks, model };
+}
 
       /* ---------- 마크다운 파서 & 검증 ---------- */
       function cleanMarkdown(raw) {
