@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>까발뉴스 일일 아카이브 · Kabalstory</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap)" rel="stylesheet" />
   <style>
     :root {
       --bg: #f6f7fb;
@@ -17,8 +17,12 @@
       --text-muted: #5d667a;
       --accent: #ff5f45;
       --blue: #0078cb;
+      --green: #12805c;
+      --green-bg: #e6f6ef;
       --amber: #b45309;
       --amber-bg: #fef3c7;
+      --red: #c81e1e;
+      --red-bg: #fde8e8;
       --unread-bg: #fff5f3;
       --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
       --radius: 14px;
@@ -31,7 +35,9 @@
       --border: #2a3347;
       --text: #eef1f8;
       --text-muted: #9aa5ba;
+      --green-bg: rgba(18, 128, 92, 0.22);
       --amber-bg: rgba(217, 119, 6, 0.22);
+      --red-bg: rgba(220, 38, 38, 0.22);
       --unread-bg: rgba(255, 95, 69, 0.14);
       --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
@@ -45,9 +51,27 @@
       line-height: 1.65;
       transition: background 0.2s, color 0.2s;
     }
+    body.drag-over::after {
+      content: "여기에 .md 파일을 놓아 바로 미리보기";
+      position: fixed;
+      inset: 14px;
+      z-index: 999;
+      border: 3px dashed var(--accent);
+      border-radius: 18px;
+      background: rgba(255, 95, 69, 0.12);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      pointer-events: none;
+    }
 
     a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    .hidden { display: none !important; }
 
     /* 상단 헤더 */
     .topbar {
@@ -65,6 +89,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
     .logo {
       display: flex;
@@ -83,14 +108,13 @@
       display: inline-block;
     }
 
-    /* 우측 컨트롤 영역: [에이전트 링크] [알람 벨] [라이트/다크 토글] */
+    /* 우측 컨트롤 영역: [에이전트] [알람 벨] [라이트/다크 토글] */
     .header-actions {
       display: flex;
       align-items: center;
       gap: 10px;
       position: relative;
     }
-
     .icon-btn, .agent-link {
       display: inline-flex;
       align-items: center;
@@ -114,11 +138,7 @@
     }
 
     /* ===== 알람 벨 버튼 & 배지 ===== */
-    .alarm-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
+    .alarm-wrap { position: relative; display: inline-flex; align-items: center; }
     .alarm-btn {
       position: relative;
       width: 42px;
@@ -136,13 +156,11 @@
     }
     .alarm-btn:hover { border-color: var(--accent); }
     .alarm-btn svg { width: 20px; height: 20px; }
-
     .alarm-btn.ringing svg {
       transform-origin: top center;
       animation: bellRing 0.9s ease-in-out 2;
       color: var(--accent);
     }
-
     @keyframes bellRing {
       0%, 100% { transform: rotate(0); }
       15% { transform: rotate(16deg); }
@@ -151,7 +169,6 @@
       60% { transform: rotate(-8deg); }
       75% { transform: rotate(4deg); }
     }
-
     .alarm-badge {
       position: absolute;
       top: -6px;
@@ -170,7 +187,6 @@
       border: 2px solid var(--surface);
       box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
     }
-    .alarm-badge.hidden { display: none; }
 
     /* ===== 알람 팝업 ===== */
     .alarm-popup {
@@ -188,13 +204,10 @@
       transform-origin: top right;
       animation: popIn 0.14s ease-out;
     }
-    .alarm-popup.hidden { display: none; }
-
     @keyframes popIn {
       from { opacity: 0; transform: translateY(-6px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
     .alarm-popup-header {
       padding: 13px 16px;
       border-bottom: 1px solid var(--border);
@@ -203,18 +216,8 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .alarm-popup-title {
-      font-size: 14.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .alarm-popup-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .alarm-popup-title { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .alarm-popup-actions { display: flex; align-items: center; gap: 6px; }
     .mini-btn {
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -226,11 +229,7 @@
       cursor: pointer;
     }
     .mini-btn:hover { color: var(--text); }
-
-    .alarm-list {
-      max-height: 360px;
-      overflow-y: auto;
-    }
+    .alarm-list { max-height: 360px; overflow-y: auto; }
     .alarm-item {
       padding: 13px 16px;
       border-bottom: 1px solid var(--border);
@@ -243,7 +242,6 @@
     .alarm-item:last-child { border-bottom: none; }
     .alarm-item:hover { background: var(--surface-alt); }
     .alarm-item.unread { background: var(--unread-bg); }
-
     .alarm-dot {
       width: 8px;
       height: 8px;
@@ -253,26 +251,9 @@
       background: transparent;
     }
     .alarm-item.unread .alarm-dot { background: var(--accent); }
-
-    .alarm-item-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      margin-bottom: 3px;
-      color: var(--text);
-    }
-    .alarm-item-msg {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-      line-height: 1.45;
-    }
-    .alarm-item-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .alarm-item-title { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; color: var(--text); }
+    .alarm-item-msg { font-size: 12.5px; color: var(--text-muted); margin-bottom: 5px; line-height: 1.45; }
+    .alarm-item-meta { font-size: 11px; color: var(--text-muted); display: flex; gap: 8px; align-items: center; }
     .src-tag {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -280,14 +261,7 @@
       padding: 1px 6px;
       font-weight: 600;
     }
-
-    .alarm-empty {
-      padding: 28px 18px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 13px;
-    }
-
+    .alarm-empty { padding: 28px 18px; text-align: center; color: var(--text-muted); font-size: 13px; }
     .alarm-popup-footer {
       padding: 10px 14px;
       border-top: 1px solid var(--border);
@@ -300,18 +274,8 @@
     }
 
     /* ===== 본문 아카이브 ===== */
-    .container {
-      max-width: 1120px;
-      margin: 24px auto 64px;
-      padding: 0 20px;
-    }
-    .day-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 18px;
-    }
+    .container { max-width: 1120px; margin: 24px auto 64px; padding: 0 20px; }
+    .day-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
     .day-tab {
       flex-shrink: 0;
       padding: 8px 14px;
@@ -323,11 +287,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .day-tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .day-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     .summary-card {
       background: var(--surface);
@@ -335,581 +295,44 @@
       border-left: 4px solid var(--accent);
       border-radius: var(--radius);
       padding: 20px 22px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
-    .summary-card h1 {
-      margin: 0 0 8px;
-      font-size: 22px;
-      font-weight: 800;
-    }
-    .summary-card p { margin: 0; color: var(--text-muted); }
-
-    .controls {
+    .summary-top {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-      align-items: center;
-    }
-    .search-input {
-      flex: 1 1 220px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-    }
-    .theme-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
-
-    .topic-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-    @media (max-width: 780px) {
-      .topic-grid { grid-template-columns: 1fr; }
-    }
-
-    .topic-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .topic-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--surface-alt);
-      color: var(--blue);
-    }
-    .badge.new { background: var(--amber-bg); color: var(--amber); }
-    .topic-title { margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.45; }
-    .topic-summary { margin: 0; font-size: 14px; color: var(--text-muted); }
-    .topic-footer {
-      margin-top: auto;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-      display: flex;
+      align-items: flex-start;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 12.5px;
+      gap: 12px;
       flex-wrap: wrap;
+      margin-bottom: 8px;
     }
-    .evidence { font-weight: 600; color: var(--text); }
-    .empty-state {
-      text-align: center;
-      padding: 50px 20px;
-      color: var(--text-muted);
+    .summary-card h1 { margin: 0; font-size: 22px; font-weight: 800; }
+    .summary-card p { margin: 0; color: var(--text-muted); }
+    .summary-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .diag-panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      line-height: 1.55;
     }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="logo" href="./index.html">
-        <span class="logo-dot"></span>
-        <span>까발뉴스 아카이브</span>
-      </a>
-
-      <!-- 우측 상단 컨트롤: [에이전트] [알람 벨 + 숫자 배지] [라이트/다크모드] -->
-      <div class="header-actions">
-        <a class="agent-link" href="./kabalgent.html">🤖 에이전트</a>
-
-        <!-- 알람 벨 (라이트/다크모드 버튼 바로 왼쪽) -->
-        <div class="alarm-wrap" id="alarmWrap">
-          <button
-            id="alarmBtn"
-            class="alarm-btn"
-            type="button"
-            aria-label="알람 확인"
-            aria-haspopup="true"
-            aria-expanded="false"
-            aria-controls="alarmPopup"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-            </svg>
-            <span id="alarmBadge" class="alarm-badge hidden">0</span>
-          </button>
-
-          <!-- 알람 팝업창 -->
-          <div id="alarmPopup" class="alarm-popup hidden" role="dialog" aria-label="알람 메시지 목록">
-            <div class="alarm-popup-header">
-              <div class="alarm-popup-title">
-                <span>🔔 알람</span>
-                <span id="alarmPopupCount" style="font-size:12px; color:var(--accent); font-weight:700;"></span>
-              </div>
-              <div class="alarm-popup-actions">
-                <button id="btnRefreshAlarm" class="mini-btn" type="button" title="새로고침">🔄</button>
-                <button id="btnMarkAllRead" class="mini-btn" type="button">모두 읽음</button>
-              </div>
-            </div>
-            <div id="alarmList" class="alarm-list">
-              <div class="alarm-empty">알람을 불러오는 중...</div>
-            </div>
-            <div class="alarm-popup-footer">
-              <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
-                <input id="chkAlarmSound" type="checkbox" checked />
-                알림음
-              </label>
-              <a href="./kabalgent.html">Kabalgent 열기 ↗</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 라이트모드 / 다크모드 버튼 -->
-        <button id="themeToggle" class="icon-btn" type="button" aria-label="테마 전환">🌙 다크</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <div id="dayTabs" class="day-tabs"></div>
-
-    <section id="summaryCard" class="summary-card">
-      <h1 id="dayTitle">불러오는 중...</h1>
-      <p id="daySummary">days/ 폴더에서 오늘까발스 마크다운 데이터를 확인하고 있습니다.</p>
-    </section>
-
-    <div class="controls">
-      <input id="searchInput" class="search-input" type="search" placeholder="키워드, 제목, 근거 검색..." />
-      <div id="themeChips" class="theme-chips"></div>
-    </div>
-
-    <section id="topicGrid" class="topic-grid"></section>
-  </main>
-
-  <script>
-    (() => {
-      const OWNER = 'ybcho';
-      const REPO = 'kabalstory';
-      const LS_THEME = 'kabal_theme';
-      const LS_READ_IDS = 'kabal_read_alarm_ids';
-      const LS_SOUND = 'kabal_alarm_sound';
-      const LS_LOCAL_ALARMS = 'kabal_local_alarms';
-      const CHANNEL_NAME = 'kabalstory_alarm';
-
-      const $ = (id) => document.getElementById(id);
-
-      let notifications = [];
-      let knownIds = new Set();
-      let initialAlarmLoaded = false;
-      let availableFiles = [];
-      let activeFilename = '';
-      let activeItems = [];
-      let activeThemeFilter = '전체';
-
-      /* ---------- 유틸 ---------- */
-      function escapeHtml(str) {
-        return String(str || '').replace(/[&<>"']/g, (m) => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[m]));
-      }
-      function safeUrl(url) {
-        if (!url) return '#';
-        if (url.startsWith('./') || url.startsWith('?')) return url;
-        try {
-          const u = new URL(url);
-          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#';
-        } catch { return '#'; }
-      }
-      function formatTimeKst(iso) {
-        if (!iso) return '';
-        try {
-          return new Intl.DateTimeFormat('ko-KR', {
-            timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
-          }).format(new Date(iso));
-        } catch { return iso; }
-      }
-
-      /* ---------- 테마 ---------- */
-      function applyTheme(t) {
-        document.documentElement.setAttribute('data-theme', t);
-        localStorage.setItem(LS_THEME, t);
-        $('themeToggle').textContent = t === 'dark' ? '☀️ 라이트' : '🌙 다크';
-      }
-      applyTheme(localStorage.getItem(LS_THEME) || 'light');
-      $('themeToggle').addEventListener('click', () => {
-        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-      });
-
-      /* ---------- 알람 음향 (Web Audio API) ---------- */
-      $('chkAlarmSound').checked = localStorage.getItem(LS_SOUND) !== '0';
-      $('chkAlarmSound').addEventListener('change', () => {
-        localStorage.setItem(LS_SOUND, $('chkAlarmSound').checked ? '1' : '0');
-      });
-
-      function playChime() {
-        if (!$('chkAlarmSound').checked) return;
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
-          const now = ctx.currentTime;
-          [880, 1174.66].forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + idx * 0.14);
-            osc.stop(now + idx * 0.14 + 0.38);
-          });
-        } catch (_) { /* 자동재생 차단 환경 무시 */ }
-      }
-
-      /* ---------- 알람 상태 관리 ---------- */
-      function getReadIds() {
-        try { return new Set(JSON.parse(localStorage.getItem(LS_READ_IDS) || '[]')); }
-        catch { return new Set(); }
-      }
-      function saveReadIds(set) {
-        localStorage.setItem(LS_READ_IDS, JSON.stringify([...set].slice(-200)));
-      }
-
-      function triggerBellAnimation() {
-        const btn = $('alarmBtn');
-        btn.classList.remove('ringing');
-        void btn.offsetWidth;
-        btn.classList.add('ringing');
-      }
-
-      function renderAlarms() {
-        const readIds = getReadIds();
-        const unreadCount = notifications.filter((n) => !readIds.has(n.id)).length;
-
-        const badge = $('alarmBadge');
-        if (unreadCount > 0) {
-          badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
-          badge.classList.remove('hidden');
-          $('alarmPopupCount').textContent = `미확인 ${unreadCount}건`;
-        } else {
-          badge.classList.add('hidden');
-          $('alarmPopupCount').textContent = '';
-        }
-
-        const listEl = $('alarmList');
-        if (!notifications.length) {
-          listEl.innerHTML = '<div class="alarm-empty">아직 도착한 알람이 없습니다.<br/>매일 오전 6시 발행 완료 시 이곳에 표시됩니다.</div>';
-          return;
-        }
-
-        listEl.innerHTML = notifications.map((n) => {
-          const isUnread = !readIds.has(n.id);
-          const srcLabel = n.source === 'github-actions' ? '06:00 자동' : n.source === 'kabalgent-web' ? '웹 실행' : '알림';
-          return `
-            <div class="alarm-item ${isUnread ? 'unread' : ''}" data-alarm-id="${escapeHtml(n.id)}" data-alarm-file="${escapeHtml(n.filename || '')}" data-alarm-url="${escapeHtml(n.url || '')}">
-              <span class="alarm-dot"></span>
-              <div style="min-width:0; flex:1;">
-                <div class="alarm-item-title">${escapeHtml(n.title || '오늘까발스 완료')}</div>
-                <div class="alarm-item-msg">${escapeHtml(n.message || n.summary || '')}</div>
-                <div class="alarm-item-meta">
-                  <span class="src-tag">${escapeHtml(srcLabel)}</span>
-                  <span>${escapeHtml(formatTimeKst(n.createdAt))}</span>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        listEl.querySelectorAll('.alarm-item').forEach((el) => {
-          el.addEventListener('click', () => {
-            const id = el.dataset.alarmId;
-            const file = el.dataset.alarmFile;
-            const url = el.dataset.alarmUrl;
-            const set = getReadIds();
-            set.add(id);
-            saveReadIds(set);
-            renderAlarms();
-            closeAlarmPopup();
-
-            if (file && availableFiles.some((f) => f.filename === file)) {
-              const key = file.replace(/\.md$/, '');
-              history.pushState(null, '', `?day=${encodeURIComponent(key)}`);
-              loadDayMarkdown(file);
-            } else if (url) {
-              window.location.href = safeUrl(url);
-            }
-          });
-        });
-      }
-
-      async function loadNotifications() {
-        let remote = [];
-        try {
-          const res = await fetch(`./data/notifications.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data)) remote = data;
-          }
-        } catch (_) { /* ignore */ }
-
-        // 같은 브라우저의 kabalgent.html에서 방금 보낸 로컬 즉시 알람 병합
-        let local = [];
-        try {
-          const raw = JSON.parse(localStorage.getItem(LS_LOCAL_ALARMS) || '[]');
-          if (Array.isArray(raw)) local = raw;
-        } catch (_) { /* ignore */ }
-
-        const map = new Map();
-        for (const item of [...local, ...remote]) {
-          if (item && item.id && !map.has(item.id)) map.set(item.id, item);
-        }
-        notifications = [...map.values()].sort((a, b) =>
-          String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
-        );
-
-        const readIds = getReadIds();
-        let hasNewUnread = false;
-        for (const n of notifications) {
-          if (!knownIds.has(n.id) && !readIds.has(n.id)) hasNewUnread = true;
-          knownIds.add(n.id);
-        }
-        renderAlarms();
-        if (hasNewUnread) {
-          triggerBellAnimation();
-          if (initialAlarmLoaded) playChime();
-        }
-        initialAlarmLoaded = true;
-      }
-
-      /* ---------- 팝업 열기/닫기 ---------- */
-      function toggleAlarmPopup() {
-        const isHidden = $('alarmPopup').classList.toggle('hidden');
-        $('alarmBtn').setAttribute('aria-expanded', String(!isHidden));
-      }
-      function closeAlarmPopup() {
-        $('alarmPopup').classList.add('hidden');
-        $('alarmBtn').setAttribute('aria-expanded', 'false');
-      }
-
-      $('alarmBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleAlarmPopup();
-      });
-      $('alarmPopup').addEventListener('click', (e) => e.stopPropagation());
-      document.addEventListener('click', closeAlarmPopup);
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAlarmPopup(); });
-
-      $('btnMarkAllRead').addEventListener('click', () => {
-        const set = getReadIds();
-        notifications.forEach((n) => set.add(n.id));
-        saveReadIds(set);
-        renderAlarms();
-      });
-      $('btnRefreshAlarm').addEventListener('click', async () => {
-        await loadNotifications();
-        await loadDayList();
-      });
-
-      // 다른 탭(kabalgent.html)에서 실시간 알람 수신
-      if (typeof BroadcastChannel !== 'undefined') {
-        const ch = new BroadcastChannel(CHANNEL_NAME);
-        ch.addEventListener('message', (ev) => {
-          if (ev.data && ev.data.type === 'NEW_ALARM') {
-            loadNotifications();
-            triggerBellAnimation();
-            playChime();
-          }
-        });
-      }
-      // 60초마다 자동 알람 폴링 (매일 오전 6시 GitHub Actions 완료 감지)
-      setInterval(loadNotifications, 60000);
-
-      /* ---------- 일일 아카이브(.md) 로딩 & 파싱 ---------- */
-      function parseMarkdown(md) {
-        let day = '', date = '', summary = '';
-        let body = md;
-        const fm = md.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
-        if (fm) {
-          body = md.slice(fm[0].length);
-          const dm = fm[1].match(/^day:\s*(.+)$/m);
-          const dtm = fm[1].match(/^date:\s*(.+)$/m);
-          const sm = fm[1].match(/^summary:\s*(.+)$/m);
-          if (dm) day = dm[1].trim().replace(/^["']|["']$/g, '');
-          if (dtm) date = dtm[1].trim().replace(/^["']|["']$/g, '');
-          if (sm) summary = sm[1].trim().replace(/^["']|["']$/g, '');
-        }
-        const items = [];
-        for (const sec of body.split(/(?=^##\s+\d+\.)/gm)) {
-          const h = sec.match(/^##\s+(\d+)\.\s*(?:\[([^\]]+)\])?\s*(.+)$/m);
-          if (!h) continue;
-          const themeRaw = (h[2] || '일반').trim();
-          const isNew = themeRaw.startsWith('신규:') || /-\s+\*\*유형\*\*:\s*신규/.test(sec);
-          const theme = themeRaw.replace(/^신규:\s*/, '').trim();
-          const sumM = sec.match(/^-\s+\*\*요약\*\*:\s*(.+)$/m);
-          const evM = sec.match(/^-\s+\*\*정량근거\*\*:\s*(.+)$/m);
-          const lkM = sec.match(/^-\s+\*\*링크\*\*:\s*(https?:\/\/\S+)/m);
-          items.push({
-            num: Number(h[1]),
-            theme,
-            isNew,
-            title: h[3].trim(),
-            summary: sumM ? sumM[1].trim() : '',
-            evidence: evM ? evM[1].trim() : '',
-            link: lkM ? lkM[1].trim() : ''
-          });
-        }
-        return { day, date, summary, items };
-      }
-
-      async function loadDayList() {
-        availableFiles = [];
-        // 1순위: days/manifest.json (GitHub API 속도 제한 회피)
-        try {
-          const res = await fetch(`./days/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (res.ok) {
-            const list = await res.json();
-            if (Array.isArray(list) && list.length) availableFiles = list;
-          }
-        } catch (_) { /* fallback */ }
-
-        // 2순위: GitHub Contents API
-        if (!availableFiles.length) {
-          try {
-            const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/days`);
-            if (res.ok) {
-              const items = await res.json();
-              availableFiles = items
-                .filter((it) => it.type === 'file' && it.name.endsWith('.md'))
-                .sort((a, b) => b.name.localeCompare(a.name))
-                .map((it) => ({ filename: it.name, date: it.name.replace(/\.md$/, '') }));
-            }
-          } catch (_) { /* ignore */ }
-        }
-
-        const tabs = $('dayTabs');
-        if (!availableFiles.length) {
-          tabs.innerHTML = '';
-          $('dayTitle').textContent = '아직 발행된 일일 아카이브가 없습니다';
-          $('daySummary').innerHTML = '우측 상단 <strong>🤖 에이전트</strong> 버튼을 눌러 첫 오늘까발스를 발행해보세요.';
-          $('topicGrid').innerHTML = '<div class="empty-state" style="grid-column:1/-1;">days/ 폴더에 YYYY-MM-DD.md 파일이 추가되면 자동으로 표시됩니다.</div>';
-          return;
-        }
-
-        const qDay = new URLSearchParams(window.location.search).get('day');
-        let initial = availableFiles[0].filename;
-        if (qDay) {
-          const matched = availableFiles.find((f) => f.filename === `${qDay}.md` || f.date === qDay);
-          if (matched) initial = matched.filename;
-        }
-
-        renderDayTabs(initial);
-        await loadDayMarkdown(initial);
-      }
-
-      function renderDayTabs(selectedFilename) {
-        $('dayTabs').innerHTML = availableFiles.map((f) => {
-          const label = f.day || f.date || f.filename.replace(/\.md$/, '');
-          return `<button class="day-tab ${f.filename === selectedFilename ? 'active' : ''}" type="button" data-file="${escapeHtml(f.filename)}">${escapeHtml(label)}</button>`;
-        }).join('');
-        $('dayTabs').querySelectorAll('.day-tab').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const fname = btn.dataset.file;
-            history.pushState(null, '', `?day=${encodeURIComponent(fname.replace(/\.md$/, ''))}`);
-            loadDayMarkdown(fname);
-          });
-        });
-      }
-
-      async function loadDayMarkdown(filename) {
-        activeFilename = filename;
-        activeThemeFilter = '전체';
-        renderDayTabs(filename);
-        try {
-          const res = await fetch(`./days/${encodeURIComponent(filename)}?t=${Date.now()}`, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const text = await res.text();
-          const parsed = parseMarkdown(text);
-          activeItems = parsed.items;
-          $('dayTitle').textContent = parsed.day || filename.replace(/\.md$/, '');
-          $('daySummary').textContent = parsed.summary || '';
-          renderThemeChips();
-          renderTopics();
-        } catch (err) {
-          $('dayTitle').textContent = filename;
-          $('daySummary').textContent = `파일을 불러오지 못했습니다 (${err.message}).`;
-          $('topicGrid').innerHTML = '';
-        }
-      }
-
-      function renderThemeChips() {
-        const themes = ['전체', ...new Set(activeItems.map((it) => it.theme))];
-        $('themeChips').innerHTML = themes.map((t) =>
-          `<button class="chip ${t === activeThemeFilter ? 'active' : ''}" type="button" data-theme-chip="${escapeHtml(t)}">${escapeHtml(t)}</button>`
-        ).join('');
-        $('themeChips').querySelectorAll('.chip').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            activeThemeFilter = btn.dataset.themeChip;
-            renderThemeChips();
-            renderTopics();
-          });
-        });
-      }
-
-      function renderTopics() {
-        const q = $('searchInput').value.trim().toLowerCase();
-        const filtered = activeItems.filter((it) => {
-          if (activeThemeFilter !== '전체' && it.theme !== activeThemeFilter) return false;
-          if (!q) return true;
-          return `${it.title} ${it.summary} ${it.evidence} ${it.theme}`.toLowerCase().includes(q);
-        });
-        if (!filtered.length) {
-          $('topicGrid').innerHTML = '<div class="empty-state" style="grid-column:1/-1;">조건에 맞는 주제가 없습니다.</div>';
-          return;
-        }
-        $('topicGrid').innerHTML = filtered.map((it) => `
-          <article class="topic-card">
-            <div class="topic-head">
-              <span class="badge ${it.isNew ? 'new' : ''}">${it.isNew ? '신규 · ' : ''}${escapeHtml(it.theme)}</span>
-              <span style="font-size:12px; color:var(--text-muted); font-weight:700;">#${it.num}</span>
-            </div>
-            <h2 class="topic-title">${escapeHtml(it.title)}</h2>
-            <p class="topic-summary">${escapeHtml(it.summary)}</p>
-            <div class="topic-footer">
-              <span class="evidence">📊 ${escapeHtml(it.evidence)}</span>
-              ${it.link ? `<a href="${safeUrl(it.link)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>` : ''}
-            </div>
-          </article>
-        `).join('');
-      }
-
-      $('searchInput').addEventListener('input', renderTopics);
-
-      loadNotifications();
-      loadDayList();
-    })();
-  </script>
-</body>
-</html>
+    .diag-panel.warn { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+    .diag-panel.err { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+    .diag-panel.ok { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      margin-top: 8px;
+      color: var(--text);
+    }
+    .diag-pre {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+      border
