@@ -438,7 +438,7 @@
 
       <!-- 우측 상단 컨트롤: [에이전트] [알람 벨 + 숫자 배지] [라이트/다크모드] -->
       <div class="header-actions">
-        <a class="agent-link" href="./kabalagent.html">🤖 에이전트</a>
+        <a class="agent-link" href="./kabalgent.html">🤖 에이전트</a>
 
         <!-- 알람 벨 (라이트/다크모드 버튼 바로 왼쪽) -->
         <div class="alarm-wrap" id="alarmWrap">
@@ -479,7 +479,7 @@
                 <input id="chkAlarmSound" type="checkbox" checked />
                 알림음
               </label>
-              <a href="./kabalagent.html">Kabalagent 열기 ↗</a>
+              <a href="./kabalgent.html">Kabalgent 열기 ↗</a>
             </div>
           </div>
         </div>
@@ -627,7 +627,7 @@
 
         listEl.innerHTML = notifications.map((n) => {
           const isUnread = !readIds.has(n.id);
-          const srcLabel = n.source === 'github-actions' ? '06:00 자동' : n.source === 'kabalagent-web' ? '웹 실행' : '알림';
+          const srcLabel = n.source === 'github-actions' ? '06:00 자동' : n.source === 'kabalgent-web' ? '웹 실행' : '알림';
           return `
             <div class="alarm-item ${isUnread ? 'unread' : ''}" data-alarm-id="${escapeHtml(n.id)}" data-alarm-file="${escapeHtml(n.filename || '')}" data-alarm-url="${escapeHtml(n.url || '')}">
               <span class="alarm-dot"></span>
@@ -675,7 +675,7 @@
           }
         } catch (_) { /* ignore */ }
 
-        // 같은 브라우저의 kabalagent.html에서 방금 보낸 로컬 즉시 알람 병합
+        // 같은 브라우저의 kabalgent.html에서 방금 보낸 로컬 즉시 알람 병합
         let local = [];
         try {
           const raw = JSON.parse(localStorage.getItem(LS_LOCAL_ALARMS) || '[]');
@@ -733,7 +733,7 @@
         await loadDayList();
       });
 
-      // 다른 탭(kabalagent.html)에서 실시간 알람 수신
+      // 다른 탭(kabalgent.html)에서 실시간 알람 수신
       if (typeof BroadcastChannel !== 'undefined') {
         const ch = new BroadcastChannel(CHANNEL_NAME);
         ch.addEventListener('message', (ev) => {
