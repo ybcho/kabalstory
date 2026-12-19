@@ -531,7 +531,7 @@
       </a>
 
       <div class="header-actions">
-        <a class="agent-link" href="./kabalgent.html">🤖 에이전트</a>
+        <a class="agent-link" href="./kabalagent.html">🤖 에이전트</a>
 
         <div class="alarm-wrap" id="alarmWrap">
           <button
@@ -570,7 +570,7 @@
                 <input id="chkAlarmSound" type="checkbox" checked />
                 알림음
               </label>
-              <a href="./kabalgent.html">Kabalgent 열기 ↗</a>
+              <a href="./kabalagent.html">kabalagent 열기 ↗</a>
             </div>
           </div>
         </div>
@@ -807,7 +807,7 @@
 
         listEl.innerHTML = notifications.map((n) => {
           const isUnread = !readIds.has(n.id);
-          const srcLabel = n.source === 'github-actions' ? '06:00 자동' : n.source === 'kabalgent-web' ? '웹 실행' : '알림';
+          const srcLabel = n.source === 'github-actions' ? '06:00 자동' : n.source === 'kabalagent-web' ? '웹 실행' : '알림';
           return `
             <div class="alarm-item ${isUnread ? 'unread' : ''}" data-alarm-id="${escapeHtml(n.id)}" data-alarm-file="${escapeHtml(n.filename || '')}" data-alarm-url="${escapeHtml(n.url || '')}">
               <span class="alarm-dot"></span>
