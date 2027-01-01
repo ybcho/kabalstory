@@ -13,6 +13,24 @@
      - Product Hunt (Atom RSS)
      - TechCrunch / The Verge / Ars Technica (RSS/Atom)
      - Reddit (주요 서브레딧 RSS — 클라우드 IP 차단 시 자동 건너뜀)
+     - 특허뉴스
+     - IPDaily (아이피데일리)
+     - 대한변리사회 지식재산뉴스
+     - 지식재산처 보도자료
+     - IP-NAVI (지식재산 분쟁정보 종합포털)
+     - 디일렉 (THE ELEC) (thelec.kr)
+     - 법률신문 (lawtimes.co.kr)
+     - IPWatchdog
+     - IAM (Intellectual Asset Management)
+     - ip fray
+     - JUVE Patent
+     - Managing IP
+     - World IP Review (WIPR)
+     - Patently-O
+     - The IPKat (ipkitten.blogspot.com)
+     - WIPO Media Center (wipo.int/pressroom/en)
+     - USPTO News and updates
+     - EPO Events 및 뉴스룸 (epo.org)
   2) days/ 폴더의 기존 .md 파일을 읽어 이미 다룬 URL·제목을 중복 제외합니다.
   3) Gemini 무료 텍스트 모델(REST API, tools 미사용)에 JSON 구조화 선별·한국어 요약을 요청합니다.
      - GEMINI_MODEL(기본: gemini-3.5-flash-lite) 호출 실패(429 한도 0/초과, 404 등) 시
@@ -26,6 +44,7 @@
      - days/YYYY-MM-DD.md (같은 날 재실행 시 YYYY-MM-DD-2.md, -3.md ...)
      - days/manifest.json (days/ 내 모든 .md 재스캔·최신순 정렬)
      - data/notifications.json (종 아이콘 알람 배지/팝업용 항목 선두 추가)
+     
 
 외부 패키지 의존성: 없음 (Python 3.10+ 표준 라이브러리만 사용)
 
