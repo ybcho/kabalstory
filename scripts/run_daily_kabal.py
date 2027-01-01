@@ -558,12 +558,30 @@ def collect_rss_sources(now_utc: datetime) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     cutoff = now_utc - timedelta(hours=60)
     feeds = [
-        ("Product Hunt", "https://www.producthunt.com/feed", 12, 48.0),
-        ("TechCrunch", "https://techcrunch.com/feed/", 10, 44.0),
-        ("The Verge", "https://www.theverge.com/rss/index.xml", 10, 42.0),
-        ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", 8, 40.0),
+        ("Product Hunt", "https://www.producthunt.com/feed", 12, 48.0, "en"),
+        ("TechCrunch", "https://techcrunch.com/feed/", 10, 44.0, "en"),
+        ("The Verge", "https://www.theverge.com/rss/index.xml", 10, 42.0, "en"),
+        ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", 8, 40.0, "en"),
+        ("디일렉", "https://www.thelec.kr/rss/allArticle.xml", 12, 50.0, "ko"),
+        ("법률신문", "https://news.google.com/rss/search?q=site%3Alawtimes.co.kr&hl=ko&gl=KR&ceid=KR%3Ako", 10, 48.0, "ko"),
+        ("특허뉴스", "https://news.google.com/rss/search?q=site%3Apatentnews.kr%20OR%20site%3Ae-patentnews.com&hl=ko&gl=KR&ceid=KR%3Ako", 10, 48.0, "ko"),
+        ("IPDaily", "https://news.google.com/rss/search?q=site%3Aipdaily.co.kr&hl=ko&gl=KR&ceid=KR%3Ako", 10, 47.0, "ko"),
+        ("대한변리사회", "https://news.google.com/rss/search?q=site%3Akipa.or.kr&hl=ko&gl=KR&ceid=KR%3Ako", 10, 47.0, "ko"),
+        ("지식재산처", "https://news.google.com/rss/search?q=site%3Akipo.go.kr&hl=ko&gl=KR&ceid=KR%3Ako", 10, 47.0, "ko"),
+        ("IP-NAVI", "https://news.google.com/rss/search?q=site%3Aip-navi.or.kr&hl=ko&gl=KR&ceid=KR%3Ako", 10, 46.0, "ko"),
+        ("IPWatchdog", "https://www.ipwatchdog.com/feed/", 10, 48.0, "en"),
+        ("IAM", "https://www.iam-media.com/rss", 10, 48.0, "en"),
+        ("ip fray", "https://ipfray.com/feed/", 10, 47.0, "en"),
+        ("JUVE Patent", "https://www.juve-patent.com/feed/", 10, 47.0, "en"),
+        ("Managing IP", "https://www.managingip.com/rssfeeds/ip-strategy", 10, 47.0, "en"),
+        ("World IP Review", "https://www.worldipreview.com/rss", 10, 47.0, "en"),
+        ("Patently-O", "https://patentlyo.com/feed", 10, 47.0, "en"),
+        ("The IPKat", "https://ipkitten.blogspot.com/feeds/posts/default", 10, 46.0, "en"),
+        ("WIPO", "https://www.wipo.int/pressroom/en/rss.xml", 10, 46.0, "en"),
+        ("USPTO", "https://www.uspto.gov/rss/news.xml", 10, 46.0, "en"),
+        ("EPO", "https://www.epo.org/news-events/news.rss", 10, 46.0, "en"),
     ]
-    for source_name, feed_url, limit, base_score in feeds:
+    for source_name, feed_url, limit, base_score, lang in feeds:
         try:
             xml_text = http_get_text(feed_url, timeout=12)
             entries = parse_feed_items(xml_text)
@@ -582,7 +600,7 @@ def collect_rss_sources(now_utc: datetime) -> list[dict[str, Any]]:
                     max(20.0, base_score - idx * 1.5),
                     it["excerpt"],
                     dt,
-                    "en",
+                    lang,
                 )
                 if c:
                     results.append(c)
@@ -671,6 +689,24 @@ def gather_candidates(now_utc: datetime, excluded_urls: set[str]) -> list[dict[s
         "TechCrunch": 6,
         "The Verge": 6,
         "Ars Technica": 5,
+        "디일렉": 5,
+        "법률신문": 5,
+        "특허뉴스": 5,
+        "IPDaily": 5,
+        "대한변리사회": 5,
+        "지식재산처": 5,
+        "IP-NAVI": 5,
+        "IPWatchdog": 5,
+        "IAM": 5,
+        "ip fray": 5,
+        "JUVE Patent": 5,
+        "Managing IP": 5,
+        "World IP Review": 5,
+        "Patently-O": 5,
+        "The IPKat": 5,
+        "WIPO": 5,
+        "USPTO": 5,
+        "EPO": 5,
     }
     for item in deduped:
         src = item["source"]
@@ -692,7 +728,7 @@ def gather_candidates(now_utc: datetime, excluded_urls: set[str]) -> list[dict[s
 # ---------- 테마 휴리스틱 분류 (폴백/보강용) ----------
 def classify_theme_heuristic(item: dict[str, Any]) -> tuple[str, str]:
     text = f"{item['title']} {item['excerpt']} {item['source']}".lower()
-    if any(k in text for k in ["patent", "특허", "invention", "발명", "gadget", "가젯", "hardware", "device", "robot", "glasses", "product hunt"]):
+    if any(k in text for k in ["patent", "특허", "지식재산", "invention", "발명", "gadget", "가젯", "hardware", "device", "robot", "glasses", "product hunt", "ipwatchdog", "iam", "ip fray", "juve", "managing ip", "world ip review", "patently-o", "the ipkat", "wipo", "uspto", "epo"]):
         return "발명·특허·가젯", "고정"
     if any(k in text for k in ["stock", "ipo", "earnings", "valuation", "acquisition", "billion", "funding", "series ", "nvidia", "tsmc", "주가", "투자", "인수", "상장", "매출", "실적", "techcrunch"]):
         return "주가·기업비하인드", "고정"
